@@ -1,0 +1,1859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Super U — Redesigned Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#faf8f3; --panel:#f3efe6; --panel2:#ece7da; --ink:#211f1a; --dim:#5f5a4f;
+    --faint:#8d8779; --accent:#e25b25; --accent-dim:#ecb49a; --accent-ink:#ffffff;
+    --bad:#b3433a; --gold:#a9761a; --line:#e3dccb;
+    --disp:"Space Grotesk", system-ui, sans-serif;
+    --serif:"Newsreader", Georgia, serif;
+    --mono:"JetBrains Mono", ui-monospace, Menlo, monospace;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:var(--disp);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;}
+  main{max-width:840px;margin:0 auto;padding:26px 24px 90px;}
+  a{color:var(--accent);cursor:pointer;text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  code,.mono{font-family:var(--mono);font-size:.88em;}
+
+  /* ── persistent nav: the three modes are always one click away ── */
+  .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:46px;}
+  .brand{font-weight:700;font-size:1.02rem;color:var(--accent);cursor:pointer;letter-spacing:.01em;white-space:nowrap;}
+  nav{display:flex;gap:22px;font-size:.86rem;color:var(--dim);}
+  nav button{all:unset;cursor:pointer;color:var(--dim);padding-bottom:3px;
+    border-bottom:1.5px solid transparent;font-family:var(--disp);font-size:.86rem;display:flex;gap:7px;align-items:center;}
+  nav button:hover{color:var(--ink);}
+  nav button.cur{color:var(--ink);border-bottom-color:var(--accent);}
+  nav .ct{font-family:var(--mono);font-size:.66rem;background:var(--panel);border:1px solid var(--line);
+    border-radius:100px;padding:1px 7px;color:var(--accent);}
+  .srvpill{font-family:var(--mono);font-size:.64rem;letter-spacing:.04em;cursor:pointer;
+    border:1px solid var(--line);border-radius:100px;padding:4px 11px;color:var(--faint);white-space:nowrap;}
+  .srvpill.live{color:#b34715;border-color:var(--accent-dim);background:#fbe7da;}
+
+  /* ── views ── */
+  .view{display:none;}
+  .view.active{display:block;animation:rise .25s ease;}
+  @keyframes rise{from{opacity:0;transform:translateY(6px);}to{opacity:1;}}
+  h1{font-size:1.95rem;line-height:1.18;margin:0 0 12px;font-weight:600;letter-spacing:-.02em;color:var(--ink);}
+  .lede{font-family:var(--serif);color:var(--dim);margin:0 0 28px;font-size:1.06rem;line-height:1.5;max-width:56ch;}
+  .lede em{color:#46423a;}
+  .crumb{font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--accent);margin:0 0 14px;}
+  .define{font-family:var(--mono);font-size:.76rem;color:var(--faint);margin:-16px 0 28px;line-height:1.5;}
+  .define b{color:var(--accent);font-weight:500;}
+
+  /* ── start / hero ── */
+  #start h1{font-size:2.25rem;max-width:21ch;}
+  .cta{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:6px 0 12px;}
+  .btn{background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:.95rem;
+    font-family:var(--disp);border:0;border-radius:10px;padding:13px 24px;cursor:pointer;white-space:nowrap;}
+  .btn:hover{filter:brightness(1.08);}
+  .btn:disabled{opacity:.35;cursor:default;}
+  .btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent-dim);font-weight:600;}
+  .btn.sm{padding:9px 16px;font-size:.85rem;}
+  .tryl{font-family:var(--serif);font-size:.95rem;color:var(--accent);cursor:pointer;}
+  .tryl b{font-weight:600;}
+  .exline{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:.74rem;color:var(--faint);margin:0 0 34px;}
+  .pill{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:3px 9px;
+    color:var(--dim);cursor:pointer;white-space:nowrap;}
+  .pill:hover{border-color:var(--accent-dim);color:var(--ink);}
+
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);
+    padding-top:22px;margin-top:8px;}
+  .step{padding:0 18px;border-left:1px solid var(--line);}
+  .step:first-child{border-left:0;padding-left:0;}
+  .step .sn{font-family:var(--mono);font-size:.66rem;color:var(--accent);letter-spacing:.12em;}
+  .step b{display:block;font-size:.95rem;font-weight:600;margin:7px 0 4px;}
+  .step span{font-family:var(--serif);font-size:.84rem;color:var(--faint);line-height:1.45;display:block;}
+
+  .stateline{margin-top:26px;padding-top:18px;border-top:1px solid var(--line);
+    font-family:var(--mono);font-size:.74rem;color:var(--faint);display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+  .stateline b{color:var(--dim);font-weight:500;}
+  .shelf{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;}
+  .shelf .sk{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+    padding:9px 14px;font-size:.84rem;cursor:pointer;display:flex;gap:9px;align-items:center;}
+  .shelf .sk:hover{border-color:var(--accent-dim);}
+  .shelf .sk i{font-style:normal;color:var(--accent);}
+
+  /* ── panels, inputs ── */
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:20px 22px;}
+  .chips{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px;}
+  .chip{font-family:var(--disp);font-size:.84rem;background:var(--panel);border:1px solid var(--line);
+    color:var(--dim);border-radius:100px;padding:8px 16px;cursor:pointer;}
+  .chip:hover{color:var(--ink);}
+  .chip.on{border-color:var(--accent);color:var(--accent);background:#fbe7da;}
+  textarea,input[type=text]{width:100%;padding:12px 14px;background:#fffdf8;color:var(--ink);
+    border:1px solid #ddd5c2;border-radius:10px;font-family:var(--serif);font-size:.98rem;}
+  textarea{min-height:120px;resize:vertical;}
+  textarea:focus,input:focus{outline:none;border-color:var(--accent-dim);}
+  .hint{font-family:var(--mono);font-size:.74rem;color:var(--faint);line-height:1.55;}
+  .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;}
+
+  /* ── skillfy run / result ── */
+  .stages{display:flex;flex-direction:column;gap:11px;margin:8px 0 26px;}
+  .stg{display:flex;gap:12px;align-items:baseline;font-family:var(--mono);font-size:.82rem;
+    color:var(--faint);opacity:0;transition:opacity .3s;}
+  .stg.show{opacity:1;}
+  .stg .tick{color:var(--accent);}
+  .skillcard{background:var(--panel);border:1px solid var(--accent-dim);border-radius:14px;
+    padding:24px 26px;}
+  .skillcard .k{font-family:var(--mono);font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);}
+  .skillcard h2{font-size:1.32rem;font-weight:600;margin:8px 0 6px;letter-spacing:-.015em;}
+  .skillcard .one{font-family:var(--serif);color:var(--dim);font-size:.98rem;margin:0 0 18px;font-style:italic;}
+  .edges{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .edges .col .h{font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px;}
+  .edges .works .h{color:var(--accent);} .edges .breaks .h{color:var(--bad);}
+  .edges ul{margin:0;padding-left:17px;font-size:.88rem;color:var(--dim);line-height:1.5;display:flex;flex-direction:column;gap:5px;}
+  .edges .works li::marker{color:var(--accent);} .edges .breaks li::marker{color:var(--bad);}
+  .nextrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:22px;}
+  .addons{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;}
+  /* node-map: kgfy's clickable surface — every node is one click from a skill */
+  .nodemap{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px;}
+  .nodemap .nd{position:relative;background:var(--panel2);border:1px solid var(--line);
+    border-radius:12px;padding:13px 15px;width:calc(50% - 6px);box-sizing:border-box;
+    cursor:pointer;transition:border-color .15s,transform .12s,background .15s;}
+  .nodemap .nd:hover{border-color:var(--accent);transform:translateY(-1px);}
+  .nodemap .nd .nt{font-family:var(--mono);font-size:.58rem;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--accent);opacity:.8;}
+  .nodemap .nd .nn{font-weight:600;font-size:.96rem;margin:3px 0 4px;letter-spacing:-.01em;}
+  .nodemap .nd .ns{font-family:var(--serif);font-size:.84rem;color:var(--dim);line-height:1.45;}
+  .nodemap .nd .seize{display:inline-block;margin-top:9px;font-family:var(--mono);font-size:.66rem;
+    letter-spacing:.06em;color:var(--accent);}
+  .nodemap .nd.owned{border-color:var(--accent);background:rgba(120,200,160,.07);cursor:default;}
+  .nodemap .nd.owned .seize{color:var(--dim);}
+  .nodemap .nd.busy{opacity:.6;pointer-events:none;}
+  .nodemap .nd .own-badge{position:absolute;top:9px;right:12px;font-size:.78rem;color:var(--accent);}
+  .nodemap.preview .nd{cursor:default;opacity:.82;}
+  @media(max-width:560px){.nodemap .nd{width:100%;}}
+  .addon{font-family:var(--mono);font-size:.74rem;color:var(--dim);background:transparent;
+    border:1px dashed #d4cab4;border-radius:9px;padding:8px 13px;cursor:pointer;}
+  .addon:hover{color:var(--ink);border-color:var(--accent-dim);}
+  .addon.done{border-style:solid;border-color:var(--accent-dim);color:var(--accent);cursor:default;}
+  .inlinefix{margin-top:14px;display:none;}
+  .inlinefix.open{display:block;}
+
+  /* ── library ── */
+  .librow{display:flex;justify-content:space-between;align-items:center;gap:14px;background:var(--panel);
+    border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:10px 0;cursor:pointer;}
+  .librow:hover{border-color:var(--accent-dim);}
+  .librow b{color:var(--ink);font-weight:600;font-size:.98rem;display:block;}
+  .librow span{font-family:var(--serif);color:var(--faint);font-size:.86rem;}
+  .librow .badge{font-family:var(--mono);font-size:.64rem;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--gold);border:1px solid #e2d4ab;border-radius:100px;padding:3px 9px;white-space:nowrap;}
+  .librow .go{color:var(--accent);font-size:1.05rem;}
+  .empty{border:1px dashed #d4cab4;border-radius:14px;padding:34px 30px;text-align:center;}
+  .empty p{font-family:var(--serif);color:var(--dim);margin:0 0 18px;}
+
+  /* ── skill detail ── */
+  .kv{margin:20px 0;}
+  .kv .k{font-family:var(--mono);font-size:.66rem;text-transform:uppercase;letter-spacing:.1em;
+    color:var(--faint);margin-bottom:6px;}
+  .kv ul{margin:4px 0;padding-left:18px;color:var(--dim);font-size:.92rem;display:flex;flex-direction:column;gap:4px;}
+
+  /* ── verdict rows (alignment) ── */
+  .vrow{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:baseline;
+    padding:11px 0;border-bottom:1px solid var(--line);}
+  .vrow:last-child{border-bottom:0;}
+  .vtag{font-family:var(--mono);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;text-align:center;
+    border-radius:100px;padding:3px 0;}
+  .vtag.toward{background:#fbe3d4;color:#b34715;}
+  .vtag.sideways{background:#f4ecd3;color:#8a6414;}
+  .vtag.away{background:#f6e0dd;color:var(--bad);}
+  .vrow .tx{font-family:var(--serif);font-size:.93rem;color:var(--dim);}
+  .visionbox{display:grid;gap:12px;margin:6px 0 16px;}
+  .vision-chiprow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 20px;}
+  .vchip{font-family:var(--mono);font-size:.74rem;background:#fbe7da;border:1px solid var(--accent-dim);
+    color:#b34715;border-radius:100px;padding:4px 12px;white-space:nowrap;}
+  .vchip.fear{background:#f6e0dd;border-color:#e3b8b3;color:var(--bad);}
+  .drift{margin-top:18px;padding:14px 16px;border-radius:10px;background:var(--panel2);
+    font-family:var(--mono);font-size:.78rem;color:var(--dim);line-height:1.6;}
+
+  /* ── demo ── */
+  section.demo{background:var(--panel);border-radius:13px;padding:22px 24px;margin-bottom:20px;border:1px solid var(--line);}
+  section.demo h2{margin:0 0 6px;font-size:1.08rem;color:var(--accent);font-weight:600;}
+  section.demo p{font-family:var(--serif);font-size:.94rem;color:var(--dim);line-height:1.55;}
+  .tag{font-family:var(--mono);font-size:.66rem;color:var(--faint);text-transform:uppercase;letter-spacing:.1em;}
+  .formula{text-align:center;font-family:var(--mono);font-size:.98rem;padding:10px;
+    background:var(--panel2);border-radius:8px;margin:12px 0;color:var(--ink);}
+  table.heat{border-collapse:collapse;margin:14px auto;}
+  table.heat td,table.heat th{width:84px;height:46px;text-align:center;font-family:var(--mono);
+    font-size:.86rem;border:1px solid var(--line);}
+  table.heat th{background:var(--panel2);color:var(--dim);font-weight:500;}
+  .controls{display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:center;margin-top:10px;
+    color:var(--dim);font-size:.86rem;}
+  .controls label{display:flex;align-items:center;gap:8px;}
+  input[type=range]{accent-color:var(--accent);}
+  input[type=checkbox]{accent-color:var(--accent);}
+  .readout{font-family:var(--mono);color:var(--gold);}
+  .wstep{border-left:3px solid var(--accent);padding:11px 15px;margin:12px 0;
+    background:var(--panel2);border-radius:0 8px 8px 0;font-size:.92rem;}
+  .wstep.masked{border-left-color:var(--gold);}
+  .wstep .kind{font-family:var(--mono);font-size:.64rem;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);margin-bottom:4px;}
+  .wstep .ans{font-family:var(--mono);color:var(--accent);font-size:.84rem;margin-top:4px;}
+  .wstep input{margin-top:8px;font-family:var(--mono);font-size:.86rem;}
+  .result{margin-top:14px;padding:13px 16px;border-radius:10px;display:none;
+    font-size:.9rem;line-height:1.55;}
+  .result.ok{display:block;background:#edefdf;}
+  .result.no{display:block;background:#f6e2de;color:#7c3530;}
+  .result.ok b{color:#5a7a2e;} .result.no b{color:var(--bad);}
+
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(8px);
+    background:#28241e;border:1px solid #28241e;color:#f5f1e8;font-size:.86rem;
+    border-radius:10px;padding:11px 18px;opacity:0;pointer-events:none;transition:all .25s;z-index:60;}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  footer{margin-top:64px;font-family:var(--mono);font-size:.7rem;color:#a39c8a;text-align:center;line-height:1.7;}
+  @media (max-width:700px){
+    .steps{grid-template-columns:1fr;gap:16px;}
+    .step{border-left:0;padding:0;}
+    .edges{grid-template-columns:1fr;}
+    nav{gap:14px;}
+    #start h1{font-size:1.8rem;}
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="topbar">
+    <div class="brand" onclick="go('start')">Super U</div>
+    <nav id="mainnav">
+      <button data-v="start" class="cur" onclick="go('start')">Start</button>
+      <button data-v="skills" onclick="go('skills')">Skills <span class="ct" id="navct" style="display:none">0</span></button>
+      <button data-v="apply" onclick="go('apply')">Apply</button>
+      <button data-v="create" onclick="go('create')">Create</button>
+      <button data-v="forge" onclick="go('forge')">Forge</button>
+      <button data-v="alignment" onclick="go('alignment')">Alignment</button>
+      <a href="/case-study/jeff-clune" title="The measured Jeff Clune digital-twin case study" style="align-self:center;margin-left:4px;color:var(--accent,#5eead4);text-decoration:none;font-size:14px">Case study ↗</a>
+    </nav>
+    <span class="srvpill" id="srvpill" onclick="recheckApi()" title="Click to re-check the Super U server">○ checking…</span>
+  </div>
+
+  <!-- ════════ START — the redesigned front door ════════ -->
+  <div class="view active" id="start" data-screen-label="Start — front door">
+    <h1>Turn what you watch and read into skills you can actually use.</h1>
+    <p class="lede">Paste a video, article, or PDF. Super U pulls out the <em>judgment</em> inside it
+      — when it works, when it doesn't — and teaches it to you by hand.</p>
+    <p class="lede" style="margin-top:-6px;"><b>See the whole idea. Then take the part you need.</b>
+      Map a source into a knowledge graph, then turn any node into a skill you can actually use.</p>
+    <div class="cta">
+      <button class="btn" onclick="go('create')">Map the idea →</button>
+      <button class="btn ghost" onclick="go('skillfy')">or skillfy directly →</button>
+      <span class="tryl" onclick="go('demo')"><b>see what a skill feels like</b> ↓</span>
+    </div>
+    <div class="exline">try it now, no setup
+      <span class="pill" onclick="go('demo')">Learn self-attention by hand · 3 min</span>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="sn">01 · MAP</div><b>See the whole idea</b>
+        <span>a source blooms into a knowledge graph you can explore</span></div>
+      <div class="step"><div class="sn">02 · SKILLFY</div><b>Seize the part you need</b>
+        <span>click any node → the reusable judgment, where it works and where it breaks</span></div>
+      <div class="step"><div class="sn">03 · USE</div><b>Apply &amp; align</b>
+        <span>put it to work · check yourself</span></div>
+    </div>
+    <div class="stateline" id="start-state"></div>
+    <div class="shelf" id="start-shelf"></div>
+  </div>
+
+  <!-- ════════ SKILLFY — one screen, no premature configuration ════════ -->
+  <div class="view" id="skillfy" data-screen-label="Skillfy — source">
+    <p class="crumb">02 · Skillfy — the loop starts here</p>
+    <h1>What are you skillfying?</h1>
+    <p class="define"><b>skillfy</b> (v.) — pull the reusable judgment out of a source.</p>
+    <div class="chips" id="srcchips">
+      <button class="chip on" data-src="text" onclick="pickSrc(this)">Pasted text</button>
+      <button class="chip" data-src="url" onclick="pickSrc(this)">A website</button>
+      <button class="chip" data-src="youtube" onclick="pickSrc(this)">A YouTube video</button>
+      <button class="chip" data-src="path" onclick="pickSrc(this)">A file or folder</button>
+    </div>
+    <textarea id="sk-input" placeholder="Paste your notes, a transcript, or a chapter…"></textarea>
+    <p class="hint" style="margin:8px 0 0;">no source handy? <a onclick="useExample()">use an example</a> — a note on spaced repetition</p>
+    <div class="row" style="margin-top:20px;">
+      <button class="btn" id="sk-go" onclick="runSkillfy()">Skillfy it</button>
+      <span class="hint">Straight to the skill. Prefer to see the whole idea first?
+        <a onclick="go('create')">Map it as a knowledge graph →</a> and seize a skill from any node.</span>
+    </div>
+  </div>
+
+  <!-- ════════ SKILLFY — running, then the artifact itself ════════ -->
+  <div class="view" id="skresult" data-screen-label="Skillfy — result">
+    <p class="crumb">02 · Skillfy</p>
+    <h1 id="skr-h1">Skillfying…</h1>
+    <div class="stages">
+      <div class="stg" id="stg1"><span class="tick">✓</span> reading your source</div>
+      <div class="stg" id="stg2"><span class="tick">✓</span> finding the judgment inside it</div>
+      <div class="stg" id="stg3"><span class="tick">✓</span> testing where it works — and where it breaks</div>
+    </div>
+    <div class="panel" id="triage" style="display:none;">
+      <p class="hint" style="margin:0 0 8px;color:var(--gold);">held at the intake gate — nothing was skillfied yet</p>
+      <p id="triage-why" style="font-family:var(--serif);color:var(--dim);font-size:.96rem;margin:0 0 16px;line-height:1.5;"></p>
+      <div class="row">
+        <button class="btn sm" onclick="forceSkillfy()">Skillfy it anyway</button>
+        <button class="btn sm ghost" onclick="go('skillfy')">Pick a different source</button>
+      </div>
+      <p class="hint" style="margin:12px 0 0;">the gate is advisory — you stay the judge</p>
+    </div>
+    <div class="result no" id="sk-error" style="display:none;"></div>
+    <div class="skillcard" id="skcard" style="display:none;">
+      <div class="k">Your new skill</div>
+      <h2 id="skc-name"></h2>
+      <p class="one" id="skc-one"></p>
+      <div class="edges">
+        <div class="col works"><div class="h">Use it when</div><ul id="skc-use"></ul></div>
+        <div class="col breaks"><div class="h">It breaks when</div><ul id="skc-break"></ul></div>
+      </div>
+      <div class="nextrow">
+        <button class="btn sm" onclick="openCreatedSkill()">Learn it by hand →</button>
+        <button class="btn sm ghost" onclick="go('apply')">Apply it to a real task</button>
+      </div>
+      <div class="addons" id="addonrow">
+        <button class="addon" id="ad-graph" onclick="addGraph(this)">+ Map it as a knowledge graph</button>
+        <button class="addon" id="ad-post" onclick="toggleFix()">+ Draft a post in my voice</button>
+      </div>
+      <div class="inlinefix" id="postfix">
+        <p class="hint" style="margin:0 0 8px;">A draft needs <b style="color:var(--gold)">your verbatim words</b> —
+          nothing gets written in your name without them. Fix it right here:</p>
+        <textarea id="mywords" style="min-height:70px;" placeholder="Your own take on this source, in your words…"></textarea>
+        <button class="btn sm" style="margin-top:10px;" onclick="attachPost()">Attach my words &amp; draft it</button>
+      </div>
+      <div class="result ok" id="addon-result" style="display:none;"></div>
+    </div>
+  </div>
+
+  <!-- ════════ SKILLS — library with a real empty state ════════ -->
+  <div class="view" id="skills" data-screen-label="Skills — library">
+    <p class="crumb">Your library</p>
+    <h1>Skills</h1>
+    <p class="lede">Everything you've skillfied, plus one built-in example. Open one to learn it by hand.</p>
+    <div id="lib-empty" class="empty" style="display:none;">
+      <p>No skills of your own yet — your first one starts the loop.</p>
+      <button class="btn" onclick="go('skillfy')">Skillfy your first skill →</button>
+      <p class="hint" style="margin-top:14px;">or feel the format first with the example below</p>
+    </div>
+    <div id="lib-list"></div>
+  </div>
+
+  <!-- ════════ SKILL DETAIL ════════ -->
+  <div class="view" id="skill" data-screen-label="Skill — detail">
+    <p class="crumb"><a onclick="go('skills')">Skills</a> · detail</p>
+    <h1 id="skd-name"></h1>
+    <p class="lede" id="skd-one"></p>
+    <div class="row" id="skd-cta"></div>
+    <div class="kv"><div class="k">Why it works</div><div id="skd-mech" style="font-family:var(--serif);color:var(--dim);font-size:.95rem;"></div></div>
+    <div class="edges" style="margin-top:8px;">
+      <div class="col works"><div class="h">Use it when</div><ul id="skd-use"></ul></div>
+      <div class="col breaks"><div class="h">It breaks when</div><ul id="skd-break"></ul></div>
+    </div>
+    <div class="kv" style="margin-top:28px;"><div class="k" style="color:var(--gold)">Prove it — a choice under ambiguity</div>
+      <p style="font-family:var(--serif);color:var(--dim);font-size:.95rem;margin:0 0 10px;" id="skd-disc"></p>
+      <textarea id="skd-answer" style="min-height:80px;" placeholder="your reasoning…"></textarea>
+      <button class="btn sm" style="margin-top:12px;" onclick="gradeDetail()">Check my judgment</button>
+      <div class="result" id="skd-grade"></div>
+    </div>
+    <div class="kv" id="skd-export-wrap" style="display:none;"><div class="k">Install it in an agent</div>
+      <button class="btn sm ghost" onclick="previewExport()">Preview the SKILL.md export</button>
+      <button class="btn sm" onclick="installSkill()">Install into Claude + Hermes + HarnessX</button>
+      <div class="result" id="skd-install" style="display:none;margin-top:10px;"></div>
+      <pre id="skd-export" style="display:none;white-space:pre-wrap;background:var(--panel2);border:1px solid var(--line);padding:16px;border-radius:10px;font-family:var(--mono);font-size:.7rem;line-height:1.6;max-height:320px;overflow:auto;margin-top:12px;color:var(--dim);"></pre>
+    </div>
+    <div class="kv" id="skd-lineage-wrap" style="display:none;"><div class="k">Trace this skill</div>
+      <button class="btn sm ghost" onclick="traceSkill()">Where it came from · versions · where it’s been applied</button>
+      <div id="skd-lineage" style="display:none;margin-top:12px;font-size:.8rem;line-height:1.6;color:var(--dim);"></div>
+    </div>
+    <div class="kv" id="skd-edit-wrap" style="display:none;"><div class="k">Refine this skill</div>
+      <p class="hint" style="margin:0 0 10px;">Edit its canonical YAML. It must keep its edges (anti-scope, contraindications, differentiation) or the save is rejected — saving commits a new version.</p>
+      <button class="btn sm ghost" onclick="startEdit()">Open the editor</button>
+      <div id="skd-edit" style="display:none;margin-top:12px;">
+        <textarea id="skd-edit-yaml" spellcheck="false" style="width:100%;min-height:260px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px;font-family:var(--mono);font-size:.72rem;line-height:1.6;color:var(--ink);resize:vertical;"></textarea>
+        <div class="row" style="margin-top:10px;">
+          <button class="btn sm ghost" onclick="previewEdit()">Preview changes</button>
+          <button class="btn sm" onclick="saveEdit()">Save new version</button>
+        </div>
+        <pre id="skd-edit-diff" style="display:none;white-space:pre-wrap;background:var(--panel2);border:1px solid var(--line);padding:16px;border-radius:10px;font-family:var(--mono);font-size:.7rem;line-height:1.6;max-height:300px;overflow:auto;margin-top:12px;"></pre>
+        <div class="result" id="skd-edit-msg" style="display:none;margin-top:10px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════ APPLY ════════ -->
+  <div class="view" id="apply" data-screen-label="Apply — pick a skill">
+    <p class="crumb">03 · Use</p>
+    <h1>Apply a skill</h1>
+    <p class="lede">Fit gets judged against the skill's own limits first — <em>"don't use it here"</em> is a valid answer.</p>
+    <div id="apply-pick"></div>
+    <div id="apply-task" style="display:none;">
+      <div class="vision-chiprow"><span class="vchip" id="ap-chosen"></span>
+        <a class="hint" onclick="resetApply()">change skill</a></div>
+      <textarea id="ap-text" placeholder="What are you actually working on? Be concrete — the steps come back in your terms."></textarea>
+      <button class="btn" style="margin-top:16px;" onclick="runApply()">Apply it</button>
+      <div class="result" id="ap-result"></div>
+    </div>
+  </div>
+
+  <!-- ════════ FORGE — apply skills + your words → a real artifact ════════ -->
+  <div class="view" id="forge" data-screen-label="Forge — make something real">
+    <p class="crumb">03 · Use</p>
+    <h1>Forge something real</h1>
+    <p class="lede">Pick the skills to apply, say what you’re making, and add <em>your</em> words.
+      Out comes an artifact — not advice.</p>
+    <div class="kv" style="margin-top:0;"><div class="k">Skills to apply — pick one or more</div>
+      <div class="chips" id="fg-skills"></div></div>
+    <div class="kv"><div class="k">The brief</div>
+      <textarea id="fg-brief" placeholder="What are you making? Be concrete — e.g. a one-page explainer of attention tradeoffs for my study group."></textarea></div>
+    <div class="kv"><div class="k">Your words — optional, included verbatim &amp; attributed</div>
+      <textarea id="fg-words" style="min-height:70px;" placeholder="Your own take, in your voice. Nothing is fabricated in your name."></textarea></div>
+    <div class="kv"><div class="k">Format</div>
+      <div class="chips" id="fg-formats">
+        <button class="chip on" data-f="markdown" onclick="pickFormat(this)">Markdown</button>
+        <button class="chip" data-f="webpage" onclick="pickFormat(this)">Webpage</button>
+        <button class="chip" data-f="podcast" onclick="pickFormat(this)">Podcast script</button>
+      </div></div>
+    <button class="btn" onclick="runForge()">Forge it</button>
+    <div class="result" id="fg-status"></div>
+    <div class="skillcard" id="fg-out" style="display:none;margin-top:18px;">
+      <div class="k">Forged artifact</div>
+      <h2 id="fg-title"></h2>
+      <p class="one" id="fg-meta"></p>
+      <pre id="fg-content" style="white-space:pre-wrap;background:var(--panel2);border:1px solid var(--line);padding:16px;border-radius:10px;font-family:var(--mono);font-size:.74rem;line-height:1.6;max-height:380px;overflow:auto;margin:0 0 4px;color:var(--ink);"></pre>
+      <div class="nextrow" id="fg-actions"></div>
+    </div>
+  </div>
+
+  <!-- ════════ CREATE — Layer 1 (dreammaketrue): consume → graph → express ════════ -->
+  <div class="view" id="create" data-screen-label="Map — see the whole idea">
+    <p class="crumb">01 · Map — see the whole idea</p>
+    <h1>Map a source into a knowledge graph</h1>
+    <p class="lede"><b>See the whole idea, then take the part you need.</b> Paste a source and it blooms
+      into a map of concepts — <em>click any node to skillfy it</em> into a skill you can use. You can
+      also express the map in your own voice. <span class="hint">Mapping runs on <b>dreammaketrue</b>.</span></p>
+    <div class="result" id="cr-dmt" style="display:none;"></div>
+    <div class="kv" style="margin-top:0;"><div class="k">A source to map</div>
+      <div class="chips" id="cr-srctypes">
+        <button class="chip on" data-s="text" onclick="pickCreateSrc(this)">Text</button>
+        <button class="chip" data-s="url" onclick="pickCreateSrc(this)">URL</button>
+        <button class="chip" data-s="youtube" onclick="pickCreateSrc(this)">YouTube</button>
+      </div>
+      <textarea id="cr-value" style="margin-top:10px;" placeholder="Paste text, or a URL / YouTube link."></textarea>
+      <div style="margin-top:8px;font-size:.86rem;"><a onclick="loadRooms()">or pick a dreammaketrue Room →</a></div>
+      <div id="cr-rooms" style="display:none;margin-top:8px;font-size:.84rem;"></div>
+    </div>
+    <button class="btn" onclick="buildGraph()">Map it →</button>
+    <div class="result" id="cr-gstatus"></div>
+    <div class="skillcard" id="cr-graph" style="display:none;margin-top:16px;">
+      <div class="k">Knowledge graph</div>
+      <h2 id="cr-gtitle"></h2>
+      <p class="one" id="cr-gmeta"></p>
+      <p class="hint" id="cr-ghint" style="margin:-8px 0 14px;">Click any node to seize it as a skill.</p>
+      <div class="nodemap" id="cr-nodemap"></div>
+      <div id="cr-gview" style="font-size:.86rem;margin-top:14px;"></div>
+    </div>
+    <div class="kv" id="cr-express-wrap" style="display:none;margin-top:18px;"><div class="k">Express it — in your voice</div>
+      <div class="chips" id="cr-formats">
+        <button class="chip on" data-f="linkedin_post" onclick="pickExprFmt(this)">LinkedIn post</button>
+        <button class="chip" data-f="essay" onclick="pickExprFmt(this)">Essay</button>
+        <button class="chip" data-f="podcast_script" onclick="pickExprFmt(this)">Podcast script</button>
+      </div>
+      <input id="cr-name" placeholder="Your name (for attribution)" style="width:100%;margin-top:10px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:11px 14px;font-family:var(--disp);font-size:.92rem;color:var(--ink);">
+      <textarea id="cr-words" style="margin-top:10px;min-height:90px;" placeholder="YOUR verbatim contribution — included unchanged, attributed. dreammaketrue will not fabricate your voice."></textarea>
+      <button class="btn" onclick="runExpress()">Express it</button>
+      <div class="result" id="cr-estatus"></div>
+      <div class="skillcard" id="cr-expr" style="display:none;margin-top:14px;">
+        <div class="k">Your expression</div>
+        <pre id="cr-econtent" style="white-space:pre-wrap;background:var(--panel2);border:1px solid var(--line);padding:16px;border-radius:10px;font-family:var(--serif);font-size:.92rem;line-height:1.65;max-height:380px;overflow:auto;margin:0 0 6px;color:var(--ink);"></pre>
+        <p class="one" id="cr-ecredit"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════ ALIGNMENT — one name, vision set in-app ════════ -->
+  <div class="view" id="alignment" data-screen-label="Alignment">
+    <p class="crumb">03 · Use</p>
+    <h1>Alignment</h1>
+
+    <div id="al-nokernel" class="empty" style="display:none;">
+      <p>The server has no Vision Kernel yet — and it's yours to write, not the app's.</p>
+      <p class="hint">in the repo root: copy <code>kernel.example.yaml</code> → <code>kernel.yaml</code>, make it
+        yours, then tap the status pill above to re-check</p>
+    </div>
+
+    <div id="al-setup">
+      <p class="lede">Before the mirror can work, aim it. Three things you value, one direction
+        you're heading — <em>under a minute, editable anytime.</em></p>
+      <div class="panel">
+        <div class="visionbox">
+          <input type="text" id="vv1" placeholder="something you value — e.g. deep work">
+          <input type="text" id="vv2" placeholder="something you value — e.g. shipping">
+          <input type="text" id="vv3" placeholder="something you value — e.g. teaching others">
+          <input type="text" id="vdir" placeholder="the direction — e.g. become a researcher who builds in public">
+        </div>
+        <button class="btn" onclick="saveVision()">Save my vision</button>
+      </div>
+    </div>
+
+    <div id="al-score" style="display:none;">
+      <p class="lede">Paste a journal entry, a plan, a message. Each statement is judged
+        <b style="color:var(--accent);">toward</b> / <b style="color:var(--gold);">sideways</b> /
+        <b style="color:var(--bad);">away</b> — against <em>your</em> vision, not a generic one.</p>
+      <p id="al-purpose" style="display:none;font-family:var(--serif);font-style:italic;color:var(--dim);font-size:.95rem;margin:0 0 14px;max-width:60ch;"></p>
+      <div class="vision-chiprow" id="vchips"></div>
+      <textarea id="al-text" placeholder="I shipped the demo today. Maybe I should start three new side projects…"></textarea>
+      <button class="btn" style="margin-top:16px;" onclick="scoreWords()">Score my words</button>
+      <div id="al-verdicts" style="margin-top:22px;"></div>
+      <div class="drift" id="al-drift" style="display:none;"></div>
+      <div id="al-label" style="display:none;margin-top:18px;">
+        <button class="btn sm ghost" id="al-savelabels" onclick="saveLabels()">Save my corrections to the golden set</button>
+        <div class="result" id="al-labelresult" style="display:none;margin-top:10px;"></div>
+        <p class="hint">disagree with a verdict? tap the right one on the statement \u2014 your
+          corrections become the ground truth (<code>POST /twin/golden</code>, stays on your machine)</p>
+      </div>
+      <div class="kv" id="al-judges" style="display:none;margin-top:20px;"><div class="k">Measure my judges</div>
+        <div class="row">
+          <button class="btn sm ghost" onclick="measureJudge('heuristic')">offline judge (instant)</button>
+          <button class="btn sm ghost" onclick="measureJudge('llm')">LLM judge (slower)</button>
+        </div>
+        <div class="result" id="al-evalresult" style="display:none;margin-top:10px;"></div>
+        <p class="hint"><code>GET /twin/eval</code> replays your saved labels through a judge \u2014
+          upgrades get proven, not vibed</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════ DEMO — one click from the front door ════════ -->
+  <div class="view" id="demo" data-screen-label="Demo — self-attention by hand">
+    <p class="crumb"><a onclick="go('start')">Start</a> · try a skill</p>
+    <h1>Self-Attention, by hand</h1>
+    <p class="lede">This is what a finished skill feels like: see it move, make it yourself,
+      then prove you'd know when <em>not</em> to use it. Every number checks against a real
+      reference implementation.</p>
+
+    <section class="demo">
+      <div class="tag">Fast pass · 1 min — see the mechanism move</div>
+      <h2>Each word googles the other words</h2>
+      <p>At a loud party you hear every voice but turn toward the ones that match what you're
+        listening for. Fragment: <b style="color:var(--ink)">"the animal … it"</b> — watch the row of
+        <b style="color:var(--ink)">it</b> light up on its referent.</p>
+      <div class="formula">Attention(Q, K, V) = softmax(QKᵀ / √d_k) · V</div>
+      <table class="heat" id="heatmap"></table>
+      <div class="controls">
+        <label>vector magnitude ×<span class="readout" id="magval">1.0</span>
+          <input type="range" id="mag" min="1" max="10" step="0.5" value="1"></label>
+        <label><input type="checkbox" id="useScale" checked> divide by √d_k</label>
+      </div>
+      <p class="hint" style="margin-top:10px;">Drag the magnitude up and <b>uncheck</b> the scale factor:
+        every row collapses onto one token. That failure is exactly what √d_k prevents.</p>
+    </section>
+
+    <section class="demo">
+      <div class="tag">Slow pass · by hand — locked steps 🔒 are yours</div>
+      <h2>Worksheet: 3 tokens, d=2, the row of "it"</h2>
+      <p class="mono" style="color:var(--dim);">the=[1,0] &nbsp; animal=[2,2] &nbsp; it=[1,1] &nbsp; (Q=K=V=X)</p>
+      <div class="wstep">
+        <div class="kind">step 1 · arithmetic · revealed</div>
+        Raw scores q_it·k_j for j ∈ (the, animal, it):
+        <div class="ans">1·1+1·0 = 1 &nbsp;·&nbsp; 1·2+1·2 = 4 &nbsp;·&nbsp; 1·1+1·1 = 2 → [1, 4, 2]</div>
+      </div>
+      <div class="wstep">
+        <div class="kind">step 2 · arithmetic · revealed</div>
+        Scale by 1/√d_k (d_k = 2):
+        <div class="ans">[0.7071, 2.8284, 1.4142]</div>
+      </div>
+      <div class="wstep masked">
+        <div class="kind">step 3 · 🔒 decision</div>
+        <b>Before</b> computing softmax: whose value vector will dominate "it"'s output —
+        <i>the</i>, <i>animal</i>, or <i>it</i>? Name the token.
+        <input type="text" id="ans-decision" placeholder="your answer…">
+      </div>
+      <div class="wstep masked">
+        <div class="kind">step 4 · 🔒 arithmetic</div>
+        Apply softmax to the scaled scores — three weights summing to 1 (two decimals is fine):
+        <input type="text" id="ans-softmax" placeholder="e.g. 0.11 0.55 0.34">
+      </div>
+      <div class="wstep">
+        <div class="kind">step 5 · arithmetic · revealed</div>
+        Mix the values: output_it = weights · V
+        <div class="ans">[1.7337, 1.6457] — mostly the <b>animal</b> vector: pronoun resolved.</div>
+      </div>
+      <button class="btn sm" style="margin-top:14px;" onclick="checkWorksheet()">Check against the reference</button>
+      <div class="result" id="check-result"></div>
+    </section>
+
+    <section class="demo">
+      <div class="tag">Discernment check — a choice under ambiguity, never recall</div>
+      <h2>The genome question</h2>
+      <p>You must model a <b style="color:var(--ink)">500,000-token genome</b> sequence where interactions
+        are mostly within ~100 bases. Plain self-attention, windowed attention, or convolution —
+        <b style="color:var(--ink)">and why?</b></p>
+      <textarea id="disc-answer" style="min-height:80px;" placeholder="your reasoning…"></textarea>
+      <button class="btn sm" style="margin-top:12px;" onclick="gradeDisc()">Grade my answer</button>
+      <div class="result" id="disc-result"></div>
+      <p class="hint" style="margin-top:10px;">The grader is a mechanical floor — it looks for the two
+        halves of the pass condition. You remain the honest judge of your own reasoning.</p>
+    </section>
+
+    <div class="row" style="margin-top:6px;">
+      <button class="btn" onclick="go('skillfy')">Liked it? Skillfy your own →</button>
+      <span class="hint">every skill you extract aims at this same shape</span>
+    </div>
+  </div>
+
+  <footer>Super U — redesigned front door · talks to the FastAPI server when it's reachable
+    (<span class="mono">make run</span>) · falls back to a simulated preview otherwise</footer>
+</main>
+
+<div class="toast" id="toast"></div>
+<script>
+/* Super U — redesigned prototype logic.
+   LIVE mode: talks to the Super U FastAPI server (same origin, or 127.0.0.1:8000).
+   SIM mode: graceful local simulation when no server is reachable. */
+(function () {
+  'use strict';
+
+  /* ════════ server detection ════════ */
+  var API = { base: '', live: false, version: '' };
+  var mode = 'sim';
+
+  function pill(state, text, title) {
+    var p = document.getElementById('srvpill');
+    p.className = 'srvpill' + (state === 'live' ? ' live' : '');
+    p.textContent = (state === 'live' ? '\u25cf ' : '\u25cb ') + text;
+    p.title = title || 'Click to re-check the Super U server';
+  }
+
+  async function probe(base) {
+    var ctl = new AbortController();
+    var t = setTimeout(function () { ctl.abort(); }, 1800);
+    try {
+      var r = await fetch(base + '/health', { signal: ctl.signal });
+      clearTimeout(t);
+      if (!r.ok) return null;
+      var j = await r.json();
+      return j && j.app === 'super-u' ? j : null;
+    } catch (e) { clearTimeout(t); return null; }
+  }
+
+  async function detectApi() {
+    pill('sim', 'checking\u2026');
+    var saved = '';
+    try {
+      saved = new URLSearchParams(location.search).get('api') || localStorage.getItem('superu-api-base') || '';
+      if (saved) localStorage.setItem('superu-api-base', saved);
+    } catch (e) { saved = ''; }
+    var bases = [];
+    if (saved) bases.push(saved.replace(/\/+$/, ''));
+    bases.push('', 'http://127.0.0.1:8000');
+    for (var i = 0; i < bases.length; i++) {
+      var h = await probe(bases[i]);
+      if (h) {
+        API.base = bases[i]; API.live = true; API.version = h.version || '';
+        mode = 'live';
+        pill('live', 'live \u00b7 super-u v' + API.version,
+          'Connected to the Super U server' + (bases[i] ? ' at ' + bases[i] : ''));
+        refreshView();
+        return;
+      }
+    }
+    API.live = false; mode = 'sim';
+    pill('sim', 'simulated \u2014 server offline',
+      'No Super U server reachable. Start it with `make run`, then click to re-check.');
+    refreshView();
+  }
+  window.recheckApi = function () { detectApi(); };
+
+  function refreshView() {
+    if (current === 'start') renderStart();
+    if (current === 'skills') renderLib();
+    if (current === 'apply') renderApply();
+    if (current === 'create') renderCreate();
+    if (current === 'forge') renderForge();
+    if (current === 'alignment') renderAlign();
+  }
+
+  async function api(method, path, body) {
+    var tok = '';
+    try { tok = localStorage.getItem('superu-token') || ''; } catch (e) { tok = ''; }
+    var headers = {};
+    if (body) headers['Content-Type'] = 'application/json';
+    if (tok) headers['X-Super-U-Token'] = tok;  // public deploys gate on this (see DEPLOY.md)
+    var r;
+    try {
+      r = await fetch(API.base + path, {
+        method: method,
+        headers: Object.keys(headers).length ? headers : undefined,
+        body: body ? JSON.stringify(body) : undefined
+      });
+    } catch (e) {
+      var ne = new Error('network'); ne.status = 0; ne.detail = ''; throw ne;
+    }
+    if (r.status === 401) {
+      var entered = window.prompt('This Super U requires an access token:');
+      try { if (entered) localStorage.setItem('superu-token', entered.trim()); } catch (e3) { /* ignore */ }
+      var ue = new Error('api'); ue.status = 401;
+      ue.detail = 'access token required — enter it, then try again'; throw ue;
+    }
+    if (!r.ok) {
+      var detail = '';
+      try { var j = await r.json(); detail = j.detail; } catch (e2) { /* keep '' */ }
+      var err = new Error('api'); err.status = r.status; err.detail = detail; throw err;
+    }
+    return r.json();
+  }
+
+  function friendly(err) {
+    if (err.status === 0) return 'Lost the server \u2014 check it\u2019s still running, then tap the status pill to reconnect.';
+    if (err.status === 503) return 'The engine needs its LLM key \u2014 set SUPER_U_LLM_API_KEY in .env, restart the server, and try again.';
+    if (err.status === 502) return 'The model ran but didn\u2019t deliver a valid result \u2014 that happens on the free tier; worth one more try.';
+    if (typeof err.detail === 'string' && err.detail) return err.detail;
+    return 'Something went wrong on the server \u2014 try again, or check the server logs.';
+  }
+
+  /* ════════ sim state (persisted; used only when no server) ════════ */
+  var LIB_KEY = 'superu-redesign-lib';
+  var VIS_KEY = 'superu-redesign-vision';
+  function load(k, fb) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch (e) { return fb; } }
+  var simLib = load(LIB_KEY, []);
+  var vision = load(VIS_KEY, null);
+  function saveLib() { localStorage.setItem(LIB_KEY, JSON.stringify(simLib)); }
+
+  var BUILTIN_ID = 'self-attention-001';
+  var BUILTIN = {
+    id: BUILTIN_ID, builtin: true,
+    name: 'Self-Attention',
+    one: 'Each token weighs every other token by how well it matches what it is looking for.',
+    mech: 'Dot products measure match between what a token seeks (Q) and what others offer (K); softmax turns matches into weights; the output is a weighted mix of values (V). The \u221ad_k scale keeps softmax from saturating.',
+    use: ['long-range dependencies matter', 'the sequence fits in memory', 'you need every pair compared'],
+    brk: ['sequences are very long (cost grows with length\u00b2)', 'interactions are strictly local', 'you could use a cheaper inductive bias'],
+    disc: 'You must model a 500,000-token genome where interactions are mostly within ~100 bases. Full attention, windowed attention, or convolution \u2014 and why?'
+  };
+
+  /* map a server Skill -> the shape the UI renders */
+  function mapSkill(s) {
+    return {
+      id: s.id, builtin: s.id === BUILTIN_ID,
+      name: s.name, one: s.one_line,
+      mech: (s.identity && s.identity.core_mechanism) || '',
+      use: (s.activation && s.activation.use_when) || [],
+      brk: ((s.activation && s.activation.dont_use_when) || [])
+        .concat((s.competence && s.competence.not_good_at) || []),
+      disc: (s.verification && s.verification.discernment_check) || ''
+    };
+  }
+
+  /* skill caches for live mode */
+  var liveList = null;            // [{id,name,one_line}]
+  var liveSkills = {};            // id -> mapped skill
+  async function fetchList(force) {
+    if (liveList && !force) return liveList;
+    liveList = await api('GET', '/skillfy/skills');
+    return liveList;
+  }
+  async function fetchSkill(id) {
+    if (liveSkills[id]) return liveSkills[id];
+    var s = mapSkill(await api('GET', '/skillfy/skills/' + encodeURIComponent(id)));
+    liveSkills[id] = s;
+    return s;
+  }
+
+  /* ════════ router ════════ */
+  var current = 'start';
+  window.go = function (id) {
+    document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
+    document.getElementById(id).classList.add('active');
+    current = id;
+    var navmap = { start: 'start', skillfy: 'start', skresult: 'start', demo: 'start',
+                   skills: 'skills', skill: 'skills', apply: 'apply', forge: 'forge', alignment: 'alignment' };
+    document.querySelectorAll('#mainnav button').forEach(function (b) {
+      b.classList.toggle('cur', b.dataset.v === (navmap[id] || id));
+    });
+    if (id === 'start') renderStart();
+    if (id === 'skills') renderLib();
+    if (id === 'apply') renderApply();
+    if (id === 'forge') renderForge();
+    if (id === 'alignment') renderAlign();
+    window.scrollTo(0, 0);
+  };
+
+  function toast(msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove('show'); }, 2600);
+  }
+  function esc(s) { var d = document.createElement('i'); d.textContent = s == null ? '' : s; return d.innerHTML; }
+  function setCount(n) {
+    var c = document.getElementById('navct');
+    c.style.display = n ? '' : 'none'; c.textContent = n;
+  }
+
+  /* ════════ START ════════ */
+  async function renderStart() {
+    var st = document.getElementById('start-state');
+    var shelf = document.getElementById('start-shelf');
+    var rows = [];
+    if (mode === 'live') {
+      try { rows = (await fetchList()).map(function (r) { return { id: r.id, name: r.name }; }); }
+      catch (e) { rows = []; }
+      // the built-in reference skill lives in the same library server-side
+      var own = rows.filter(function (r) { return r.id !== BUILTIN_ID; });
+      setCount(rows.length);
+      if (!own.length) {
+        st.innerHTML = '<b>Your library:</b> just the built-in example \u2014 your first skillfied source starts the loop.';
+      } else {
+        st.innerHTML = '<b>Your skills \u00b7 ' + own.length + '</b> \u2014 pick up where you left off:';
+      }
+      buildShelf(shelf, own.slice(-4).reverse());
+    } else {
+      setCount(simLib.length);
+      if (!simLib.length) {
+        st.innerHTML = '<b>Your library:</b> empty \u2014 your first skill starts the loop.';
+        shelf.innerHTML = '';
+        return;
+      }
+      st.innerHTML = '<b>Your skills \u00b7 ' + simLib.length + '</b> \u2014 pick up where you left off:';
+      buildShelf(shelf, simLib.slice(-4).reverse());
+    }
+  }
+  function buildShelf(shelf, items) {
+    shelf.innerHTML = '';
+    if (!items.length) return;
+    items.forEach(function (s) {
+      var d = document.createElement('div');
+      d.className = 'sk'; d.innerHTML = '<i>\u2726</i>' + esc(s.name);
+      d.onclick = function () { openSkill(s.id); };
+      shelf.appendChild(d);
+    });
+    var more = document.createElement('div');
+    more.className = 'sk'; more.textContent = 'Continue learning \u2192';
+    more.style.color = 'var(--accent)';
+    more.onclick = function () { go('skills'); };
+    shelf.appendChild(more);
+  }
+
+  /* ════════ SKILLFY ════════ */
+  var srcKind = 'text';
+  window.pickSrc = function (btn) {
+    document.querySelectorAll('#srcchips .chip').forEach(function (c) { c.classList.remove('on'); });
+    btn.classList.add('on'); srcKind = btn.dataset.src;
+    var ph = { text: 'Paste your notes, a transcript, or a chapter\u2026',
+               url: 'https://\u2026 \u2014 readable text is fetched for you',
+               youtube: 'https://youtube.com/watch?v=\u2026 \u2014 the transcript is fetched for you',
+               path: '~/notes/chapter-3.pdf \u2014 or a whole folder (a path on the server\u2019s machine)' };
+    document.getElementById('sk-input').placeholder = ph[srcKind];
+  };
+  var EXAMPLE = 'Spaced repetition: instead of reviewing on a fixed calendar, review each item just before you would forget it. The interval IS the information \u2014 easy items stretch out, hard items come back sooner. It works for discrete, factual material with a long retention horizon. It fails for skills that need integration or practice, and it cannot rescue a deadline that is less than a week away.';
+  window.useExample = function () { document.getElementById('sk-input').value = EXAMPLE; };
+
+  var runTimer = null, runStart = 0, lastReq = null;
+  function startRunUi() {
+    go('skresult');
+    document.getElementById('skcard').style.display = 'none';
+    document.getElementById('triage').style.display = 'none';
+    document.getElementById('sk-error').style.display = 'none';
+    document.getElementById('addon-result').style.display = 'none';
+    document.getElementById('postfix').classList.remove('open');
+    ['stg1', 'stg2', 'stg3'].forEach(function (id) { document.getElementById(id).classList.remove('show'); });
+    resetAddons();
+    runStart = Date.now();
+    clearInterval(runTimer);
+    var h1 = document.getElementById('skr-h1');
+    h1.textContent = 'Skillfying\u2026';
+    runTimer = setInterval(function () {
+      var s = Math.floor((Date.now() - runStart) / 1000);
+      var el = (Math.floor(s / 60)) + ':' + ('0' + (s % 60)).slice(-2);
+      h1.textContent = 'Skillfying\u2026 ' + el;
+      if (s >= 1) document.getElementById('stg1').classList.add('show');
+      if (s >= (mode === 'live' ? 8 : 1)) document.getElementById('stg2').classList.add('show');
+      if (s >= (mode === 'live' ? 25 : 2)) document.getElementById('stg3').classList.add('show');
+    }, 250);
+  }
+  function stopRunUi(title) {
+    clearInterval(runTimer);
+    ['stg1', 'stg2', 'stg3'].forEach(function (id) { document.getElementById(id).classList.add('show'); });
+    document.getElementById('skr-h1').textContent = title;
+  }
+  function resetAddons() {
+    var g = document.getElementById('ad-graph'); g.classList.remove('done'); g.disabled = false;
+    g.textContent = '+ Map it as a knowledge graph';
+    var p = document.getElementById('ad-post'); p.classList.remove('done'); p.disabled = false;
+    p.textContent = '+ Draft a post in my voice';
+    // the add-ons ride on the dreammaketrue companion app; in live mode stay honest and hide them
+    document.getElementById('addonrow').style.display = 'flex';
+  }
+
+  var lastCreated = null;
+  function showSkillCard(s) {
+    lastCreated = s;
+    stopRunUi('Here\u2019s your skill.');
+    document.getElementById('skc-name').textContent = s.name;
+    document.getElementById('skc-one').textContent = '\u201C' + s.one + '\u201D';
+    fillList('skc-use', s.use); fillList('skc-break', s.brk);
+    document.getElementById('skcard').style.display = 'block';
+  }
+
+  window.runSkillfy = function () {
+    var text = document.getElementById('sk-input').value.trim();
+    if (!text) { document.getElementById('sk-input').focus(); toast('Paste a source first \u2014 or use the example.'); return; }
+    lastReq = { source_type: srcKind, value: text, force: false };
+    startRunUi();
+    if (mode === 'live') liveSkillfy(lastReq);
+    else setTimeout(function () {
+      var s = simMakeSkill(text);
+      s.id = 'sk-' + Date.now(); s.builtin = false;
+      simLib.push(s); saveLib();
+      showSkillCard(s); renderStart();
+    }, 2600);
+  };
+  window.forceSkillfy = function () {
+    if (!lastReq) return;
+    lastReq.force = true;
+    startRunUi();
+    liveSkillfy(lastReq);
+  };
+  async function liveSkillfy(req) {
+    try {
+      var skill = mapSkill(await api('POST', '/skillfy/skillfy', req));
+      liveSkills[skill.id] = skill; liveList = null;
+      showSkillCard(skill); renderStart();
+    } catch (err) {
+      clearInterval(runTimer);
+      if (err.status === 409 && err.detail && typeof err.detail === 'object') {
+        stopRunUi('Held at the gate.');
+        document.getElementById('triage-why').textContent = err.detail.message || 'The intake gate recommends against skillfying this source.';
+        document.getElementById('triage').style.display = 'block';
+      } else {
+        stopRunUi('That didn\u2019t work.');
+        var e = document.getElementById('sk-error');
+        e.innerHTML = '<b>Couldn\u2019t skillfy it.</b> ' + esc(friendly(err));
+        e.style.display = 'block';
+      }
+    }
+  }
+
+  function simMakeSkill(text) {
+    if (/spaced repetition|forget/i.test(text)) {
+      return { name: 'Spaced repetition \u2014 schedule by forgetting, not by calendar',
+        one: 'Review each item just before you\u2019d forget it; the interval is the information.',
+        mech: 'Memory decays predictably; testing at the edge of decay resets the curve at a flatter slope. Fixed-calendar review wastes effort on what you still know.',
+        use: ['discrete, factual material', 'a long retention horizon', 'you can test honestly'],
+        brk: ['skills needing integrated practice', 'a deadline under a week away', 'material you can simply re-derive'],
+        disc: 'You have 6 days before an exam covering 300 new terms. Spaced repetition, massed practice, or something else \u2014 and why?' };
+    }
+    var title = text.trim().split(/\s+/).slice(0, 6).join(' ');
+    return { name: title.charAt(0).toUpperCase() + title.slice(1) + (text.trim().split(/\s+/).length > 6 ? '\u2026' : ''),
+      one: 'The reusable judgment in your source \u2014 kept narrow on purpose.',
+      mech: 'Extracted from your source: the core claim, the conditions that make it true, and a way to verify it.',
+      use: ['the conditions in your source hold', 'you can verify the outcome', 'the cost of being wrong is low'],
+      brk: ['the source\u2019s context doesn\u2019t match yours', 'you can\u2019t check the result', 'newer evidence contradicts it'],
+      disc: 'Describe a situation that is ALMOST right for this skill but where you should still refuse to use it \u2014 and why.' };
+  }
+
+  function fillList(id, arr) {
+    var ul = document.getElementById(id); ul.innerHTML = '';
+    (arr || []).forEach(function (t) { var li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+  }
+  window.openCreatedSkill = function () { if (lastCreated) openSkill(lastCreated.id); };
+
+  /* add-ons (sim only — the real ones ride on dreammaketrue) */
+  window.addGraph = async function (btn) {
+    if (mode === 'live') {
+      if (!lastReq) return;
+      btn.disabled = true; btn.textContent = 'mapping the graph\u2026 (can take a minute)';
+      try {
+        var tr = await api('POST', '/creator/transform', {
+          source_type: lastReq.source_type, value: lastReq.value,
+          modes: ['knowledgefy'], force: true });
+        if (tr.graph) {
+          btn.classList.add('done'); btn.textContent = '\u2713 Knowledge graph mapped';
+          showAddon('<b>' + esc(tr.graph.title || 'Knowledge graph') + '</b> \u2014 ' +
+            tr.graph.node_count + ' nodes \u00b7 ' + tr.graph.edge_count +
+            ' edges, built by your running dreammaketrue.');
+        } else {
+          btn.disabled = false; btn.textContent = '+ Map it as a knowledge graph';
+          showAddon('<span style="color:var(--bad)">' + esc(tr.graph_error || 'no graph came back') + '</span>');
+        }
+      } catch (e) {
+        btn.disabled = false; btn.textContent = '+ Map it as a knowledge graph';
+        showAddon('<span style="color:var(--bad)">' + esc(friendly(e)) + '</span>');
+      }
+      return;
+    }
+    btn.classList.add('done'); btn.disabled = true;
+    btn.textContent = '\u2713 Knowledge graph attached';
+    showAddon('Graph mapped from this skill\u2019s concepts \u2014 you\u2019ll find it on the skill\u2019s page in <b>Skills</b>.');
+  };
+  window.toggleFix = function () { document.getElementById('postfix').classList.toggle('open'); };
+  window.attachPost = async function () {
+    var w = document.getElementById('mywords').value.trim();
+    if (!w) { document.getElementById('mywords').focus(); toast('It needs your words \u2014 that\u2019s the point.'); return; }
+    var p = document.getElementById('ad-post');
+    if (mode === 'live') {
+      if (!lastCreated) return;
+      p.disabled = true; p.textContent = 'forging the draft\u2026';
+      try {
+        var art = await api('POST', '/creator/forge', {
+          skill_ids: [lastCreated.id], format: 'markdown', user_words: w,
+          brief: 'A short publishable post for my audience, applying this skill to the idea I just skillfied.' });
+        document.getElementById('postfix').classList.remove('open');
+        p.classList.add('done'); p.textContent = '\u2713 Draft forged \u2014 in your voice';
+        showAddon('<b>' + esc(art.title) + '</b> \u2014 your verbatim words included, tool marks on. ' +
+          '<a style="color:var(--accent)" target="_blank" href="/creator/outputs/' +
+          encodeURIComponent(art.path) + '">download ' + esc(art.path) + '</a>');
+      } catch (e) {
+        p.disabled = false; p.textContent = '+ Draft a post in my voice';
+        showAddon('<span style="color:var(--bad)">' + esc(friendly(e)) + '</span>');
+      }
+      return;
+    }
+    document.getElementById('postfix').classList.remove('open');
+    p.classList.add('done'); p.disabled = true; p.textContent = '\u2713 Draft attached \u2014 in your voice';
+    showAddon('Draft written around <i>your</i> verbatim words. Nothing was fabricated in your name.');
+  };
+  function showAddon(html) {
+    var r = document.getElementById('addon-result');
+    r.innerHTML = html; r.style.display = 'block'; r.classList.add('ok');
+  }
+
+  /* ════════ SKILLS / library ════════ */
+  async function renderLib() {
+    var list = document.getElementById('lib-list');
+    var emptyBox = document.getElementById('lib-empty');
+    if (mode === 'live') {
+      list.innerHTML = '<p class="hint">loading the shelf\u2026</p>';
+      var rows;
+      try { rows = await fetchList(); }
+      catch (e) {
+        list.innerHTML = '<p class="hint">Couldn\u2019t reach the library \u2014 ' + esc(friendly(e)) + '</p>';
+        return;
+      }
+      setCount(rows.length);
+      var own = rows.filter(function (r) { return r.id !== BUILTIN_ID; });
+      emptyBox.style.display = own.length ? 'none' : 'block';
+      list.innerHTML = '';
+      own.slice().reverse().forEach(function (r) { list.appendChild(libRow(r.id, r.name, r.one_line, false)); });
+      var ref = rows.filter(function (r) { return r.id === BUILTIN_ID; })[0];
+      if (ref) list.appendChild(libRow(ref.id, ref.name, ref.one_line, true));
+    } else {
+      setCount(simLib.length);
+      emptyBox.style.display = simLib.length ? 'none' : 'block';
+      list.innerHTML = '';
+      simLib.slice().reverse().forEach(function (s) { list.appendChild(libRow(s.id, s.name, s.one, false)); });
+      list.appendChild(libRow(BUILTIN.id, BUILTIN.name, BUILTIN.one, true));
+    }
+  }
+  function libRow(id, name, one, builtin) {
+    var row = document.createElement('div'); row.className = 'librow';
+    row.innerHTML = '<div><b>' + esc(name) + '</b><span>' + esc(one) + '</span></div>' +
+      (builtin ? '<span class="badge">built-in reference</span>' : '') + '<span class="go">\u2192</span>';
+    row.onclick = function () { openSkill(id); };
+    return row;
+  }
+
+  function findSim(id) { return id === BUILTIN_ID ? BUILTIN : simLib.filter(function (s) { return s.id === id; })[0]; }
+  var openId = null;
+  async function openSkill(id) {
+    var s;
+    if (mode === 'live') {
+      try { s = await fetchSkill(id); }
+      catch (e) { toast(friendly(e)); return; }
+    } else { s = findSim(id); }
+    if (!s) return;
+    openId = id;
+    document.getElementById('skd-name').textContent = s.name;
+    document.getElementById('skd-one').textContent = s.one;
+    document.getElementById('skd-mech').textContent = s.mech;
+    fillList('skd-use', s.use); fillList('skd-break', s.brk);
+    document.getElementById('skd-disc').textContent = s.disc;
+    document.getElementById('skd-answer').value = '';
+    var gr = document.getElementById('skd-grade'); gr.className = 'result'; gr.textContent = '';
+    var exw = document.getElementById('skd-export-wrap');
+    exw.style.display = mode === 'live' ? 'block' : 'none';
+    var lnw = document.getElementById('skd-lineage-wrap');
+    lnw.style.display = mode === 'live' ? 'block' : 'none';
+    var lng = document.getElementById('skd-lineage'); lng.style.display = 'none'; lng.innerHTML = '';
+    var edw = document.getElementById('skd-edit-wrap');
+    edw.style.display = mode === 'live' ? 'block' : 'none';
+    document.getElementById('skd-edit').style.display = 'none';
+    var edd = document.getElementById('skd-edit-diff'); edd.style.display = 'none'; edd.textContent = '';
+    document.getElementById('skd-edit-msg').style.display = 'none';
+    var exp = document.getElementById('skd-export'); exp.style.display = 'none'; exp.textContent = '';
+    var cta = document.getElementById('skd-cta');
+    cta.innerHTML = '';
+    if (id === BUILTIN_ID) {
+      var b = document.createElement('button'); b.className = 'btn sm';
+      b.textContent = 'Learn it by hand \u00b7 3 min \u2192';
+      b.onclick = function () { go('demo'); };
+      cta.appendChild(b);
+    }
+    var a = document.createElement('button'); a.className = 'btn sm ghost';
+    a.textContent = 'Apply it to a real task';
+    a.onclick = function () { go('apply'); chooseApply(id, s.name); };
+    cta.appendChild(a);
+    go('skill');
+  }
+  window.openSkill = openSkill;
+
+  window.previewExport = async function () {
+    var exp = document.getElementById('skd-export');
+    exp.style.display = 'block'; exp.textContent = 'building the SKILL.md\u2026';
+    try {
+      var r = await api('GET', '/skillfy/skills/' + encodeURIComponent(openId) + '/export');
+      exp.textContent = r.skill_md;
+    } catch (e) { exp.textContent = friendly(e); }
+  };
+
+  window.installSkill = async function () {
+    var box = document.getElementById('skd-install');
+    box.style.display = 'block'; box.className = 'result ok'; box.textContent = 'installing\u2026';
+    try {
+      var r = await api('POST', '/skillfy/export', { skill_id: openId, targets: ['claude', 'hermes', 'harnessx'] });
+      box.innerHTML = '\u2713 installed \u2014 your coding agents see it next session:<br>' +
+        r.written.map(function (w) { return '<code style="font-size:.72rem">' + esc(w) + '</code>'; }).join('<br>');
+    } catch (e) { box.className = 'result no'; box.textContent = friendly(e); }
+  };
+
+  window.traceSkill = async function () {
+    var box = document.getElementById('skd-lineage');
+    box.style.display = 'block'; box.innerHTML = 'tracing\u2026';
+    try {
+      var r = await api('GET', '/skillfy/skills/' + encodeURIComponent(openId) + '/lineage');
+      var parts = [];
+      parts.push('<b>Source</b><br><code style="font-size:.72rem">' +
+        esc(r.provenance.source_type) + ': ' + esc(r.provenance.source_ref) +
+        '</code> <span class="hint">(' + esc(r.provenance.extracted_on) + ')</span>');
+      var vers = (r.versions || []).map(function (v) {
+        return '<code style="font-size:.72rem">' + esc(v.sha) + '</code> ' +
+          esc((v.date || '').slice(0, 10)) + ' \u2014 ' + esc(v.subject);
+      });
+      parts.push('<b>Versions</b> (' + vers.length + ')<br>' +
+        (vers.length ? vers.join('<br>') : '<span class="hint">no git history here</span>'));
+      var apps = (r.applications || []).map(function (a) {
+        var mark = a.fit === 'use' ? '\u2713' : (a.fit === 'dont-use' ? '\u2717' : '\u2248');
+        var tail;
+        if (a.outcome === 'worked') tail = ' <span style="color:var(--accent);font-weight:600;">\u2713 worked</span>';
+        else if (a.outcome === 'failed') tail = ' <span style="color:var(--bad);font-weight:600;">\u2717 failed</span>';
+        else tail = ' <span class="hint">Did it work?</span> ' +
+          '<a onclick="confirmOutcome(\'' + esc(a.id) + '\',\'worked\')">\ud83d\udc4d</a> ' +
+          '<a onclick="confirmOutcome(\'' + esc(a.id) + '\',\'failed\')">\ud83d\udc4e</a>';
+        return mark + ' <b>' + esc(a.fit) + '</b> \u2014 ' + esc(a.task) +
+          ' <span class="hint">(' + esc(a.who) + ', ' + esc((a.ts || '').slice(0, 10)) + ')</span>' + tail;
+      });
+      var s = r.stats || { applied: 0, worked: 0, failed: 0 };
+      var health = s.applied ? ' <span class="hint">\u2014 ' + s.worked + ' worked, ' +
+        s.failed + ' failed</span>' : '';
+      parts.push('<b>Applied to</b> (' + apps.length + ')' + health + '<br>' +
+        (apps.length ? apps.join('<br>') : '<span class="hint">not applied yet</span>'));
+      box.innerHTML = parts.join('<hr style="border:none;border-top:1px solid var(--line);margin:12px 0;">');
+    } catch (e) { box.innerHTML = esc(friendly(e)); }
+  };
+
+  window.confirmOutcome = async function (appId, outcome) {
+    try {
+      await api('POST', '/skillfy/skills/' + encodeURIComponent(openId) +
+        '/applications/' + encodeURIComponent(appId) + '/outcome', { outcome: outcome });
+      toast('Logged \u2014 ' + outcome);
+      traceSkill();
+    } catch (e) { toast(friendly(e)); }
+  };
+
+  window.startEdit = async function () {
+    var wrap = document.getElementById('skd-edit');
+    wrap.style.display = 'block';
+    var ta = document.getElementById('skd-edit-yaml');
+    ta.value = 'loading the skill\u2019s YAML\u2026';
+    try {
+      var r = await api('GET', '/skillfy/skills/' + encodeURIComponent(openId) + '/yaml');
+      ta.value = r.yaml;
+    } catch (e) { ta.value = friendly(e); }
+  };
+
+  window.previewEdit = async function () {
+    var pre = document.getElementById('skd-edit-diff');
+    var msg = document.getElementById('skd-edit-msg');
+    var yaml = document.getElementById('skd-edit-yaml').value;
+    pre.style.display = 'block'; pre.textContent = 'diffing\u2026'; msg.style.display = 'none';
+    try {
+      var r = await api('POST', '/skillfy/skills/' + encodeURIComponent(openId) + '/diff', { yaml: yaml });
+      pre.textContent = r.diff || '(no changes)';
+      msg.style.display = 'block';
+      if (r.gate_ok) { msg.className = 'result ok'; msg.textContent = '\u2713 passes the discernment gate \u2014 safe to save'; }
+      else { msg.className = 'result no'; msg.textContent = '\u2717 would be rejected: ' + r.gate_violations.join('; '); }
+    } catch (e) { pre.style.display = 'none'; msg.style.display = 'block'; msg.className = 'result no'; msg.textContent = friendly(e); }
+  };
+
+  window.saveEdit = async function () {
+    var msg = document.getElementById('skd-edit-msg');
+    var yaml = document.getElementById('skd-edit-yaml').value;
+    msg.style.display = 'block'; msg.className = 'result ok'; msg.textContent = 'saving\u2026';
+    try {
+      var r = await api('PUT', '/skillfy/skills/' + encodeURIComponent(openId), { yaml: yaml });
+      msg.className = 'result ok';
+      msg.textContent = '\u2713 saved' + (r.committed ? ' \u2014 new version ' + r.commit : ' (not committed: artifacts not in git)');
+      await openSkill(openId);
+    } catch (e) { msg.className = 'result no'; msg.textContent = friendly(e); }
+  };
+
+  var LABELS = {};
+  window.labelChip = function (btn) {
+    LABELS[btn.dataset.st] = btn.dataset.k;
+    var sibs = btn.parentElement.querySelectorAll('button.chip');
+    sibs.forEach(function (b) { b.classList.toggle('on', b === btn); });
+    document.getElementById('al-savelabels').textContent =
+      'Save ' + Object.keys(LABELS).length + ' correction(s) to the golden set';
+  };
+  window.saveLabels = async function () {
+    var box = document.getElementById('al-labelresult');
+    box.style.display = 'block';
+    var cases = Object.keys(LABELS).map(function (s) { return { statement: s, expected: LABELS[s] }; });
+    if (!cases.length) { box.className = 'result no'; box.textContent = 'tap a corrected verdict on a statement first'; return; }
+    try {
+      var r = await api('POST', '/twin/golden', { cases: cases });
+      box.className = 'result ok';
+      box.textContent = '\u2713 saved ' + r.appended + ' label(s) \u2014 your golden set holds ' + r.total;
+      LABELS = {};
+    } catch (e) { box.className = 'result no'; box.textContent = friendly(e); }
+  };
+  window.measureJudge = async function (judge) {
+    var box = document.getElementById('al-evalresult');
+    box.style.display = 'block'; box.className = 'result ok';
+    box.textContent = judge === 'llm' ? 'replaying your labels through the LLM judge\u2026' : '\u2026';
+    try {
+      var r = await api('GET', '/twin/eval?judge=' + judge);
+      box.innerHTML = '<b>' + judge + '</b>: ' + r.agreed + '/' + r.total + ' (' +
+        Math.round(r.agreement * 100) + '% agreement with your labels)' +
+        (r.misses.length ? '<br>' + r.misses.map(function (m) {
+          return '<span class="hint">MISS [' + esc(m.expected) + ' \u2192 ' + esc(m.got) + '] ' + esc(m.statement) + '</span>';
+        }).join('<br>') : '');
+    } catch (e) { box.className = 'result no'; box.textContent = friendly(e); }
+  };
+
+  window.gradeDetail = async function () {
+    var ans = document.getElementById('skd-answer').value.trim();
+    var r = document.getElementById('skd-grade');
+    if (mode === 'live' && openId === BUILTIN_ID) {
+      try {
+        var g = await api('POST', '/skillfy/discernment-check', { answer: ans });
+        renderGrade(r, g);
+      } catch (e) { r.className = 'result no'; r.innerHTML = '<b>Couldn\u2019t grade it.</b> ' + esc(friendly(e)); }
+      return;
+    }
+    if (ans.length < 25) { r.className = 'result no'; r.innerHTML = '<b>Not yet.</b> Name the choice you\u2019d make AND the condition that drives it \u2014 one sentence of each.'; return; }
+    var hasWhy = /because|since|so that|the reason|given/i.test(ans);
+    r.className = hasWhy ? 'result ok' : 'result no';
+    r.innerHTML = hasWhy
+      ? '<b>Pass (local floor).</b> You named a choice and tied it to a condition. You remain the honest judge of whether the reasoning is real.'
+      : '<b>Halfway.</b> There\u2019s a choice here but no <i>because</i> \u2014 tie it to the condition that makes it right.';
+  };
+  function renderGrade(r, g) {
+    if (g.passed) {
+      r.className = 'result ok';
+      r.innerHTML = '<b>Pass (mechanical floor).</b> Both halves of the pass condition are there. You remain the judge on top.';
+    } else {
+      r.className = 'result no';
+      r.innerHTML = '<b>Not yet \u2014 the floor caught it:</b><br>' +
+        g.missing.map(function (m) { return '\u00b7 ' + esc(m); }).join('<br>');
+    }
+  }
+
+  /* ════════ APPLY ════════ */
+  var applyId = null, applyName = '';
+  async function renderApply() {
+    var pick = document.getElementById('apply-pick');
+    document.getElementById('apply-task').style.display = applyId ? 'block' : 'none';
+    pick.style.display = applyId ? 'none' : 'block';
+    if (applyId) return;
+    pick.innerHTML = '';
+    var rows = [];
+    if (mode === 'live') {
+      pick.innerHTML = '<p class="hint">loading the shelf\u2026</p>';
+      try { rows = (await fetchList()).map(function (r) { return { id: r.id, name: r.name, one: r.one_line, builtin: r.id === BUILTIN_ID }; }); }
+      catch (e) { pick.innerHTML = '<p class="hint">Couldn\u2019t reach the library \u2014 ' + esc(friendly(e)) + '</p>'; return; }
+      pick.innerHTML = '';
+    } else {
+      rows = simLib.slice().reverse().map(function (s) { return { id: s.id, name: s.name, one: s.one, builtin: false }; })
+        .concat([{ id: BUILTIN.id, name: BUILTIN.name, one: BUILTIN.one, builtin: true }]);
+    }
+    var ownCount = rows.filter(function (r) { return !r.builtin; }).length;
+    if (!ownCount) {
+      var e2 = document.createElement('div'); e2.className = 'empty';
+      e2.innerHTML = '<p>Nothing of your own to apply yet \u2014 that\u2019s normal on day one.</p>';
+      var b = document.createElement('button'); b.className = 'btn';
+      b.textContent = 'Skillfy your first skill \u2192'; b.onclick = function () { go('skillfy'); };
+      e2.appendChild(b);
+      var h = document.createElement('p'); h.className = 'hint'; h.style.marginTop = '14px';
+      h.textContent = 'or try applying the built-in reference below';
+      e2.appendChild(h);
+      pick.appendChild(e2);
+    }
+    rows.sort(function (a, b2) { return (a.builtin ? 1 : 0) - (b2.builtin ? 1 : 0); });
+    rows.forEach(function (r) {
+      var row = libRow(r.id, r.name, r.one, r.builtin);
+      row.onclick = function () { chooseApply(r.id, r.name); };
+      pick.appendChild(row);
+    });
+  }
+  function chooseApply(id, name) {
+    applyId = id; applyName = name || id;
+    document.getElementById('ap-chosen').textContent = applyName;
+    document.getElementById('apply-pick').style.display = 'none';
+    document.getElementById('apply-task').style.display = 'block';
+    var r = document.getElementById('ap-result'); r.className = 'result'; r.innerHTML = '';
+  }
+  window.resetApply = function () { applyId = null; renderApply(); };
+
+  window.runApply = async function () {
+    var task = document.getElementById('ap-text').value.trim();
+    var r = document.getElementById('ap-result');
+    if (task.length < 20) { r.className = 'result no'; r.innerHTML = '<b>Be concrete.</b> A real task, at least a sentence \u2014 the steps come back in your terms.'; return; }
+    if (mode === 'live') {
+      r.className = 'result ok';
+      r.innerHTML = 'judging fit against the skill\u2019s own edges\u2026 <span class="hint">(LLM stages can take a minute)</span>';
+      try {
+        renderApplication(r, await api('POST', '/skillfy/apply', { skill_id: applyId, task: task }));
+      } catch (e) {
+        r.className = 'result no';
+        r.innerHTML = '<b>Couldn\u2019t apply it.</b> ' + esc(friendly(e));
+      }
+      return;
+    }
+    // sim: judge fit against the sim skill's own break list
+    var s = findSim(applyId);
+    var misfit = s.brk.filter(function (b) {
+      return b.split(/\s+/).some(function (w) { return w.length > 5 && task.toLowerCase().indexOf(w.toLowerCase()) >= 0; });
+    })[0];
+    if (misfit) {
+      renderApplication(r, { fit: 'dont-use', why: 'Your task trips one of this skill\u2019s own limits: \u201C' + misfit + '\u201D.', steps: [], watch_out: ['A skill applied where its edges say it fails is worse than no advice.'] });
+      return;
+    }
+    renderApplication(r, { fit: 'use',
+      why: 'Matches \u201C' + s.use[0] + '\u201D \u2014 confirm that actually holds for your task.',
+      steps: ['Restate your task as the skill sees it: \u201C' + task.slice(0, 90) + (task.length > 90 ? '\u2026' : '') + '\u201D',
+              'Set up the smallest honest test of the outcome.',
+              'Run it; if it trips \u201C' + s.brk[0] + '\u201D, stop and say so.'],
+      watch_out: [s.brk[0]] });
+  };
+  function renderApplication(r, app) {
+    var head;
+    if (app.fit === 'use') { r.className = 'result ok'; head = 'Good fit \u2014 inside its edges.'; }
+    else if (app.fit === 'partial') { r.className = 'result ok'; head = 'Partial fit \u2014 proceed with care.'; }
+    else { r.className = 'result no'; head = 'Don\u2019t use it here.'; }
+    var html = '<b>' + head + '</b> ' + esc(app.why);
+    if (app.steps && app.steps.length) {
+      html += '<br><br>' + app.steps.map(function (s, i) { return (i + 1) + ' \u00b7 ' + esc(s); }).join('<br>');
+    }
+    if (app.watch_out && app.watch_out.length) {
+      html += '<br><br><span class="hint" style="color:inherit;">watch out: ' + app.watch_out.map(esc).join(' \u00b7 ') + '</span>';
+    }
+    r.innerHTML = html;
+  }
+
+  /* ════════ FORGE ════════ */
+  var fgFormat = 'markdown';
+  var fgSel = {};
+  window.pickFormat = function (btn) {
+    document.querySelectorAll('#fg-formats .chip').forEach(function (c) { c.classList.remove('on'); });
+    btn.classList.add('on'); fgFormat = btn.dataset.f;
+  };
+  async function renderForge() {
+    var box = document.getElementById('fg-skills');
+    var rows = [];
+    if (mode === 'live') {
+      box.innerHTML = '<p class="hint">loading the shelf\u2026</p>';
+      try { rows = (await fetchList()).map(function (r) { return { id: r.id, name: r.name }; }); }
+      catch (e) { box.innerHTML = '<p class="hint">Couldn\u2019t reach the library \u2014 ' + esc(friendly(e)) + '</p>'; return; }
+    } else {
+      rows = simLib.map(function (s) { return { id: s.id, name: s.name }; })
+        .concat([{ id: BUILTIN.id, name: BUILTIN.name }]);
+    }
+    box.innerHTML = '';
+    rows.forEach(function (r) {
+      var b = document.createElement('button');
+      b.className = 'chip' + (fgSel[r.id] ? ' on' : '');
+      b.textContent = r.name;
+      b.onclick = function () {
+        fgSel[r.id] = !fgSel[r.id];
+        b.classList.toggle('on', !!fgSel[r.id]);
+      };
+      box.appendChild(b);
+    });
+  }
+  window.runForge = async function () {
+    var st = document.getElementById('fg-status');
+    var out = document.getElementById('fg-out');
+    var ids = Object.keys(fgSel).filter(function (k) { return fgSel[k]; });
+    var brief = document.getElementById('fg-brief').value.trim();
+    var words = document.getElementById('fg-words').value.trim();
+    out.style.display = 'none';
+    if (!ids.length) { st.className = 'result no'; st.innerHTML = '<b>Pick at least one skill</b> \u2014 the forge applies judgment, it doesn\u2019t invent it.'; return; }
+    if (brief.length < 20) { st.className = 'result no'; st.innerHTML = '<b>Say more.</b> The brief needs to be concrete \u2014 at least a sentence about what you\u2019re making.'; return; }
+    if (mode === 'live') {
+      st.className = 'result ok';
+      st.innerHTML = 'forging\u2026 applying ' + ids.length + ' skill' + (ids.length > 1 ? 's' : '') + ' to your brief <span class="hint">(LLM stages can take a minute or two)</span>';
+      try {
+        var art = await api('POST', '/creator/forge',
+          { skill_ids: ids, brief: brief, user_words: words, format: fgFormat });
+        showForged(art);
+        st.className = 'result'; st.innerHTML = '';
+      } catch (e) {
+        st.className = 'result no';
+        st.innerHTML = '<b>The forge didn\u2019t deliver.</b> ' + esc(friendly(e));
+      }
+      return;
+    }
+    // sim
+    st.className = 'result ok'; st.innerHTML = 'forging\u2026';
+    var names = ids.map(function (id) { var s = findSim(id); return s ? s.name : id; });
+    setTimeout(function () {
+      st.className = 'result'; st.innerHTML = '';
+      showForged({
+        title: brief.split(/[.!?\n]/)[0].slice(0, 60),
+        format: fgFormat,
+        content: '# ' + brief.split(/[.!?\n]/)[0].slice(0, 60) + '\n\n' +
+          '*(simulated forge \u2014 the real one applies each skill\u2019s edges via the server)*\n\n' +
+          names.map(function (n) { return '## Through the lens of \u201c' + n + '\u201d\n\nWhere it helps your brief \u2014 and the edge to respect while making it.'; }).join('\n\n') +
+          (words ? '\n\n> ' + words + '\n> \u2014 you, verbatim' : ''),
+        path: '', skills_applied: ids
+      });
+    }, 1400);
+  };
+  function showForged(art) {
+    var out = document.getElementById('fg-out');
+    document.getElementById('fg-title').textContent = art.title;
+    document.getElementById('fg-meta').textContent =
+      art.format + ' \u00b7 forged through ' + (art.skills_applied || []).length + ' skill' + ((art.skills_applied || []).length === 1 ? '' : 's');
+    document.getElementById('fg-content').textContent = art.content;
+    var acts = document.getElementById('fg-actions');
+    acts.innerHTML = '';
+    if (mode === 'live' && art.path) {
+      var a = document.createElement('a');
+      a.className = 'btn sm'; a.style.textDecoration = 'none';
+      a.textContent = 'Download ' + art.path;
+      a.href = API.base + '/creator/outputs/' + encodeURIComponent(art.path);
+      a.target = '_blank';
+      acts.appendChild(a);
+      if (art.audio_path) {
+        var au = document.createElement('a');
+        au.className = 'btn sm ghost'; au.style.textDecoration = 'none';
+        au.textContent = '\u25b6 Podcast audio';
+        au.href = API.base + '/creator/outputs/' + encodeURIComponent(art.audio_path);
+        au.target = '_blank';
+        acts.appendChild(au);
+      }
+    }
+    var cp = document.createElement('button');
+    cp.className = 'btn sm ghost'; cp.textContent = 'Copy it';
+    cp.onclick = function () {
+      if (navigator.clipboard) navigator.clipboard.writeText(art.content);
+      toast('Copied.');
+    };
+    acts.appendChild(cp);
+    if (art.audio_error) {
+      var n = document.createElement('span'); n.className = 'hint';
+      n.textContent = art.audio_error;
+      acts.appendChild(n);
+    }
+    out.style.display = 'block';
+  }
+
+  /* ════════ CREATE — Layer 1 (dreammaketrue bridge) ════════ */
+  var crSrc = 'text', crFmt = 'linkedin_post', crTopic = '', crBase = '';
+  window.pickCreateSrc = function (btn) {
+    document.querySelectorAll('#cr-srctypes .chip').forEach(function (c) { c.classList.remove('on'); });
+    btn.classList.add('on'); crSrc = btn.dataset.s;
+  };
+  window.pickExprFmt = function (btn) {
+    document.querySelectorAll('#cr-formats .chip').forEach(function (c) { c.classList.remove('on'); });
+    btn.classList.add('on'); crFmt = btn.dataset.f;
+  };
+  async function renderCreate() {
+    var d = document.getElementById('cr-dmt'); d.style.display = 'block';
+    d.className = 'result'; d.textContent = 'checking dreammaketrue…';
+    if (mode !== 'live') {
+      d.className = 'result no';
+      d.innerHTML = 'Layer 1 needs the Super U server (<code>make run</code>) and dreammaketrue running. This is the live-only journey.';
+      return;
+    }
+    try {
+      var h = await api('GET', '/creator/health');
+      crBase = h.api_base || '';
+      if (h.reachable) {
+        d.className = 'result ok';
+        d.innerHTML = '✓ dreammaketrue is live at <code>' + esc(h.api_base) + '</code>';
+      } else {
+        d.className = 'result no';
+        d.innerHTML = 'dreammaketrue is <b>offline</b> at <code>' + esc(h.api_base) +
+          '</code>. Start it there, then revisit — Layer 1 (knowledge graph + express) needs it.';
+      }
+    } catch (e) { d.className = 'result no'; d.textContent = friendly(e); }
+  }
+  window.loadRooms = async function () {
+    var box = document.getElementById('cr-rooms'); box.style.display = 'block';
+    box.innerHTML = 'loading your Rooms…';
+    try {
+      if (!crBase) { var h = await api('GET', '/creator/health'); crBase = h.api_base || ''; }
+      var rooms = await api('GET', '/creator/rooms?api_base=' + encodeURIComponent(crBase));
+      if (!rooms.length) { box.innerHTML = '<span class="hint">no Rooms in dreammaketrue yet.</span>'; return; }
+      box.innerHTML = '';
+      rooms.forEach(function (r) {
+        var a = document.createElement('a'); a.style.display = 'block'; a.style.padding = '3px 0';
+        a.textContent = '→ ' + (r.topic || r.title || r.id || 'room');
+        a.onclick = function () { pickRoom(r.id || r.room_id); };
+        box.appendChild(a);
+      });
+    } catch (e) { box.innerHTML = '<span class="hint">' + esc(friendly(e)) + '</span>'; }
+  };
+  async function pickRoom(roomId) {
+    var box = document.getElementById('cr-rooms');
+    try {
+      var imp = await api('POST', '/creator/import', { api_base: crBase, room_id: roomId });
+      document.getElementById('cr-value').value = imp.skillfy_source || '';
+      crSrc = 'text';
+      document.querySelectorAll('#cr-srctypes .chip').forEach(function (c) {
+        c.classList.toggle('on', c.dataset.s === 'text');
+      });
+      box.style.display = 'none';
+      toast('Loaded Room — build its knowledge graph.');
+    } catch (e) { toast(friendly(e)); }
+  }
+  // A small canned map so the survey→seize hook still lands when dreammaketrue is offline.
+  var PREVIEW_GRAPH = { title: 'Spaced repetition (preview)', node_count: 3, edge_count: 2, nodes: [
+      { id: 'p1', type: 'concept', name: 'Spaced repetition',
+        summary: 'Schedule each review just before you’d forget — the interval carries the information.' },
+      { id: 'p2', type: 'concept', name: 'The forgetting curve',
+        summary: 'Memory decays fast at first; each successful recall flattens the next drop.' },
+      { id: 'p3', type: 'claim', name: 'Active recall beats rereading',
+        summary: 'Retrieving from memory strengthens it far more than passively reviewing the source.' } ],
+    edges: [] };
+  function renderNodeMap(g, preview) {
+    var map = document.getElementById('cr-nodemap');
+    map.className = 'nodemap' + (preview ? ' preview' : '');
+    map.innerHTML = '';
+    var nodes = (g && g.nodes) || [];
+    if (!nodes.length) {
+      document.getElementById('cr-ghint').innerHTML =
+        '<span class="hint">This map came back without labelled nodes — ' + g.node_count +
+        ' nodes · ' + g.edge_count + ' edges.</span>';
+      return;
+    }
+    document.getElementById('cr-ghint').textContent = preview
+      ? 'A preview map — start dreammaketrue to map your own source and seize real skills.'
+      : 'Click any node to seize it as a skill.';
+    nodes.forEach(function (n) {
+      var el = document.createElement('div'); el.className = 'nd'; el.dataset.id = n.id;
+      el.innerHTML = '<div class="nt">' + esc(n.type || 'concept') + '</div>' +
+        '<div class="nn">' + esc(n.name || '(unnamed)') + '</div>' +
+        (n.summary ? '<div class="ns">' + esc(n.summary) + '</div>' : '') +
+        (preview ? '' : '<span class="seize">seize this as a skill →</span>');
+      if (!preview) el.onclick = function () { seizeNode(el, n); };
+      map.appendChild(el);
+    });
+  }
+  // Click a node → skillfy its name + summary (the node text IS a source), then mark it owned.
+  async function seizeNode(el, n) {
+    if (el.classList.contains('owned') || el.classList.contains('busy')) return;
+    el.classList.add('busy');
+    var src = (n.name || '') + (n.summary ? '. ' + n.summary : '');
+    try {
+      var skill = mapSkill(await api('POST', '/skillfy/skillfy',
+        { source_type: 'text', value: src, force: true }));
+      liveSkills[skill.id] = skill; liveList = null;
+      el.classList.remove('busy'); el.classList.add('owned');
+      el.insertAdjacentHTML('beforeend', '<span class="own-badge">✓</span>');
+      var s = el.querySelector('.seize'); if (s) s.textContent = 'owned — open it ↓';
+      go('skresult'); showSkillCard(skill); renderStart();
+    } catch (e) { el.classList.remove('busy'); toast(friendly(e)); }
+  }
+  window.buildGraph = async function () {
+    var st = document.getElementById('cr-gstatus');
+    var val = document.getElementById('cr-value').value.trim();
+    if (!val) { st.className = 'result no'; st.style.display = 'block'; st.textContent = 'Add a source first.'; return; }
+    st.className = 'result'; st.style.display = 'block';
+    st.innerHTML = 'mapping the idea… <span class="hint">(dreammaketrue can take a minute)</span>';
+    try {
+      var g = await api('POST', '/creator/knowledgefy', { source_type: crSrc, value: val });
+      crTopic = g.title || '';
+      document.getElementById('cr-gtitle').textContent = g.title || '(untitled map)';
+      document.getElementById('cr-gmeta').textContent = g.node_count + ' nodes · ' + g.edge_count + ' edges';
+      renderNodeMap(g, false);
+      var raw = g.raw || {};
+      var view = raw.view_url || raw.url || raw.html_url || '';
+      document.getElementById('cr-gview').innerHTML = view
+        ? '<a target="_blank" href="' + esc(view) + '">open the full interactive graph →</a>' : '';
+      document.getElementById('cr-graph').style.display = 'block';
+      document.getElementById('cr-express-wrap').style.display = 'block';
+      st.style.display = 'none';
+    } catch (e) {
+      // Offline / unreachable: still land the hook with a labelled preview map + honest banner.
+      st.className = 'result no';
+      st.innerHTML = '<b>Live mapping needs dreammaketrue.</b> ' + esc(friendly(e)) +
+        ' <span class="hint">Here’s a preview of what a map looks like:</span>';
+      document.getElementById('cr-gtitle').textContent = PREVIEW_GRAPH.title;
+      document.getElementById('cr-gmeta').textContent =
+        PREVIEW_GRAPH.node_count + ' nodes · ' + PREVIEW_GRAPH.edge_count + ' edges';
+      renderNodeMap(PREVIEW_GRAPH, true);
+      document.getElementById('cr-gview').innerHTML = '';
+      document.getElementById('cr-graph').style.display = 'block';
+    }
+  };
+  window.runExpress = async function () {
+    var st = document.getElementById('cr-estatus');
+    var name = document.getElementById('cr-name').value.trim();
+    var words = document.getElementById('cr-words').value.trim();
+    if (!name || !words) { toast('Add your name and your own words — nothing is fabricated for you.'); return; }
+    st.className = 'result'; st.style.display = 'block';
+    st.innerHTML = 'expressing in your voice… <span class="hint">(LLM stage, ~a minute)</span>';
+    try {
+      var x = await api('POST', '/creator/express',
+        { express_format: crFmt, user_name: name, user_words: words, topic: crTopic });
+      document.getElementById('cr-econtent').textContent = x.content;
+      document.getElementById('cr-ecredit').textContent = x.author_credit ? ('— ' + x.author_credit) : '';
+      document.getElementById('cr-expr').style.display = 'block';
+      st.style.display = 'none';
+    } catch (e) { st.className = 'result no'; st.innerHTML = '<b>The expression didn’t land.</b> ' + esc(friendly(e)); }
+  };
+
+  /* ════════ ALIGNMENT ════════ */
+  var liveKernel = null;
+  async function renderAlign() {
+    var setup = document.getElementById('al-setup');
+    var score = document.getElementById('al-score');
+    var nok = document.getElementById('al-nokernel');
+    var purpose = document.getElementById('al-purpose');
+    if (mode === 'live') {
+      setup.style.display = 'none'; nok.style.display = 'none'; score.style.display = 'none';
+      try {
+        liveKernel = await api('GET', '/twin/kernel');
+      } catch (e) {
+        if (e.status === 404) { nok.style.display = 'block'; return; }
+        nok.style.display = 'block';
+        nok.querySelector('p').textContent = 'Couldn\u2019t read the Vision Kernel \u2014 ' + friendly(e);
+        return;
+      }
+      score.style.display = 'block';
+      purpose.style.display = 'block';
+      purpose.textContent = '\u201C' + liveKernel.purpose.trim() + '\u201D';
+      var c = document.getElementById('vchips'); c.innerHTML = '';
+      liveKernel.values.forEach(function (v) { c.appendChild(chip(v, '')); });
+      c.appendChild(chip('\u2192 ' + liveKernel.direction.trim(), ''));
+      liveKernel.fears.forEach(function (f) { c.appendChild(chip('fear: ' + f, 'fear')); });
+      var note = document.createElement('span'); note.className = 'hint';
+      note.textContent = 'yours \u2014 edit kernel.yaml to change it';
+      c.appendChild(note);
+      return;
+    }
+    liveKernel = null;
+    nok.style.display = 'none'; purpose.style.display = 'none';
+    var has = vision && vision.values && vision.values.length;
+    setup.style.display = has ? 'none' : 'block';
+    score.style.display = has ? 'block' : 'none';
+    if (has) {
+      var c2 = document.getElementById('vchips'); c2.innerHTML = '';
+      vision.values.forEach(function (v) { c2.appendChild(chip(v, '')); });
+      c2.appendChild(chip('\u2192 ' + vision.dir, ''));
+      var e2 = document.createElement('a'); e2.className = 'hint'; e2.textContent = 'edit';
+      e2.onclick = function () { vision = null; localStorage.removeItem(VIS_KEY); renderAlign(); };
+      c2.appendChild(e2);
+    }
+  }
+  function chip(text, extra) {
+    var s = document.createElement('span');
+    s.className = 'vchip' + (extra ? ' ' + extra : ''); s.textContent = text;
+    return s;
+  }
+  window.saveVision = function () {
+    var vals = ['vv1', 'vv2', 'vv3'].map(function (id) { return document.getElementById(id).value.trim(); }).filter(Boolean);
+    var dir = document.getElementById('vdir').value.trim();
+    if (vals.length < 2 || !dir) { toast('Give it at least two values and a direction.'); return; }
+    vision = { values: vals, dir: dir };
+    localStorage.setItem(VIS_KEY, JSON.stringify(vision));
+    renderAlign();
+    toast('Vision saved \u2014 the mirror is aimed.');
+  };
+
+  window.scoreWords = async function () {
+    var text = document.getElementById('al-text').value.trim();
+    if (!text) { document.getElementById('al-text').focus(); return; }
+    var box = document.getElementById('al-verdicts');
+    var d = document.getElementById('al-drift');
+    if (mode === 'live') {
+      box.innerHTML = '<p class="hint">scoring against your kernel\u2026</p>';
+      d.style.display = 'none';
+      var resp, judgeNote = '';
+      try {
+        resp = await api('POST', '/twin/score', { text: text, judge: 'llm' });
+      } catch (e) {
+        if (e.status === 503) {
+          try {
+            resp = await api('POST', '/twin/score', { text: text, judge: 'heuristic' });
+            judgeNote = 'no LLM key on the server \u2014 fell back to the offline judge';
+          } catch (e2) { box.innerHTML = '<p class="hint">' + esc(friendly(e2)) + '</p>'; return; }
+        } else { box.innerHTML = '<p class="hint">' + esc(friendly(e)) + '</p>'; return; }
+      }
+      box.innerHTML = '';
+      LABELS = {};
+      resp.statements.forEach(function (st) {
+        var row = document.createElement('div'); row.className = 'vrow';
+        var chips = ['toward', 'sideways', 'away'].map(function (k) {
+          return '<button class="chip" style="font-size:.7rem;padding:2px 10px;" ' +
+            'data-st="' + esc(st.statement) + '" data-k="' + k + '" onclick="labelChip(this)">' + k + '</button>';
+        }).join(' ');
+        row.innerHTML = '<span class="vtag ' + st.verdict + '">' + st.verdict + '</span>' +
+          '<span class="tx">' + esc(st.statement) +
+          '<br><span class="hint">' + esc(st.why) + ' \u00b7 <span style="color:#b34715">' + esc(st.kernel_element) + '</span></span>' +
+          '<br><span class="hint">wrong? it\u2019s:</span> ' + chips + '</span>';
+        box.appendChild(row);
+      });
+      document.getElementById('al-label').style.display = 'block';
+      document.getElementById('al-judges').style.display = 'block';
+      var dr = resp.drift;
+      d.style.display = 'block';
+      d.innerHTML = '<b style="color:var(--dim)">drift read \u00b7 ' + resp.statements.length + ' statements \u00b7 ' +
+        dr.toward + ' toward / ' + dr.sideways + ' sideways / ' + dr.away + ' away \u00b7 momentum ' +
+        (dr.momentum >= 0 ? '+' : '') + dr.momentum.toFixed(2) + '</b><br>' + esc(dr.read) +
+        '<br><span style="color:#a39c8a">judge: ' + resp.judge + (judgeNote ? ' \u2014 ' + judgeNote : '') + '</span>';
+      return;
+    }
+    simScore(text, box, d);
+  };
+
+  var AWAY = ['maybe i should', 'might start', 'new side project', 'side projects', 'instead', 'someday', 'later', 'put off', 'procrastinat', 'another idea', 'three new'];
+  function simScore(text, box, d) {
+    var kws = vision.values.concat(vision.dir.split(/\s+/)).join(' ').toLowerCase()
+      .split(/[^a-z]+/).filter(function (w) { return w.length > 3; });
+    var sents = text.split(/(?<=[.!?])\s+|\n+/).map(function (s) { return s.trim(); }).filter(Boolean);
+    box.innerHTML = '';
+    var tally = { toward: 0, sideways: 0, away: 0 };
+    sents.forEach(function (sent) {
+      var low = sent.toLowerCase();
+      var away = AWAY.some(function (a) { return low.indexOf(a) >= 0; });
+      var toward = kws.some(function (k) { return low.indexOf(k) >= 0; }) ||
+                   /shipped|finished|published|taught|completed|practiced/.test(low);
+      var v = away ? 'away' : (toward ? 'toward' : 'sideways');
+      tally[v]++;
+      var row = document.createElement('div'); row.className = 'vrow';
+      row.innerHTML = '<span class="vtag ' + v + '">' + v + '</span><span class="tx">' + esc(sent) + '</span>';
+      box.appendChild(row);
+    });
+    d.style.display = 'block';
+    var read;
+    if (tally.away === 0 && tally.toward > 0) read = 'Holding course. Most statements move you toward \u201C' + esc(vision.dir) + '\u201D.';
+    else if (tally.away >= tally.toward) read = 'Drift detected: the pull of new beginnings outweighs movement toward \u201C' + esc(vision.dir) + '\u201D. One finished thing beats three started ones.';
+    else read = 'Mostly on course, with some sideways noise \u2014 normal. Watch the \u201Caway\u201D lines: they share a shape.';
+    d.innerHTML = '<b style="color:var(--dim)">drift read \u00b7 ' + sents.length + ' statements</b><br>' + read +
+      '<br><span style="color:#a39c8a">offline judge \u2014 keyword overlap against your vision; a heuristic, not an oracle. Ties go to your fears on purpose.</span>';
+  }
+
+  /* ════════ DEMO: heatmap ════════ */
+  var TOK = ['the', 'animal', 'it'];
+  var X = [[1, 0], [2, 2], [1, 1]];
+  function dot(a, b) { return a[0] * b[0] + a[1] * b[1]; }
+  function softmax(v) {
+    var m = Math.max.apply(null, v);
+    var ex = v.map(function (x) { return Math.exp(x - m); });
+    var s = ex.reduce(function (a, b) { return a + b; }, 0);
+    return ex.map(function (x) { return x / s; });
+  }
+  function drawHeat() {
+    var m = parseFloat(document.getElementById('mag').value);
+    var scale = document.getElementById('useScale').checked;
+    document.getElementById('magval').textContent = m.toFixed(1);
+    var t = document.getElementById('heatmap');
+    var html = '<tr><th></th>' + TOK.map(function (k) { return '<th>' + k + '</th>'; }).join('') + '</tr>';
+    X.forEach(function (xi, i) {
+      var scores = X.map(function (xj) {
+        var s = dot(xi, xj) * m * m;
+        return scale ? s / Math.SQRT2 : s;
+      });
+      var w = softmax(scores);
+      html += '<tr><th>' + TOK[i] + '</th>' + w.map(function (wj) {
+        var a = Math.min(1, wj);
+        return '<td style="background:rgba(226,91,37,' + (a * 0.85).toFixed(3) + ');color:' +
+          (a > 0.55 ? '#fff' : 'var(--dim)') + '">' + wj.toFixed(2) + '</td>';
+      }).join('') + '</tr>';
+    });
+    t.innerHTML = html;
+  }
+  document.getElementById('mag').addEventListener('input', drawHeat);
+  document.getElementById('useScale').addEventListener('change', drawHeat);
+  drawHeat();
+
+  /* ════════ DEMO: worksheet check (live: POST /skillfy/check) ════════ */
+  var REF = [0.0879, 0.7337, 0.1784];
+  window.checkWorksheet = async function () {
+    var r = document.getElementById('check-result');
+    var dec = document.getElementById('ans-decision').value.trim();
+    var sm = document.getElementById('ans-softmax').value.trim();
+    if (mode === 'live') {
+      r.className = 'result ok'; r.innerHTML = 'checking against the reference implementation\u2026';
+      try {
+        var res = await api('POST', '/skillfy/check',
+          { answers: { 'dominant-token': dec, 'softmax-weights': sm } });
+        var masked = res.results.filter(function (x) {
+          return x.step_id === 'dominant-token' || x.step_id === 'softmax-weights';
+        });
+        var label = { 'dominant-token': 'Step 3 (decision)', 'softmax-weights': 'Step 4 (softmax)' };
+        r.className = masked.every(function (x) { return x.ok; }) ? 'result ok' : 'result no';
+        r.innerHTML = masked.map(function (x) {
+          var line = '<b' + (x.ok ? '' : ' style="color:var(--bad)"') + '>' + label[x.step_id] + (x.ok ? ' \u2713' : ' \u2717') + '</b> \u2014 ' + esc(x.detail);
+          if (!x.ok && x.expected) line += '<br><span class="hint">reference: ' + esc(x.expected) + '</span>';
+          return line;
+        }).join('<br>');
+      } catch (e) {
+        r.className = 'result no';
+        r.innerHTML = '<b>Couldn\u2019t reach the checker.</b> ' + esc(friendly(e));
+      }
+      return;
+    }
+    var msgs = [];
+    if (/animal/i.test(dec)) msgs.push('<b>Step 3 \u2713</b> \u2014 <i>animal</i>: its raw score (4) dwarfs the others before softmax even runs.');
+    else msgs.push('<b style="color:var(--bad)">Step 3 \u2717</b> \u2014 look at the raw scores [1, 4, 2]: which token already dominates?');
+    var nums = sm.split(/[\s,;]+/).map(parseFloat).filter(function (n) { return !isNaN(n); });
+    if (nums.length === 3 && nums.every(function (n, i) { return Math.abs(n - REF[i]) <= 0.03; }))
+      msgs.push('<b>Step 4 \u2713</b> \u2014 reference: [0.09, 0.73, 0.18]. Your arithmetic checks out.');
+    else if (nums.length === 3)
+      msgs.push('<b style="color:var(--bad)">Step 4 \u2717</b> \u2014 reference: [0.09, 0.73, 0.18]. Re-check e^x for each scaled score, then normalize.');
+    else
+      msgs.push('<b style="color:var(--bad)">Step 4</b> \u2014 give three numbers, e.g. \u201C0.11 0.55 0.34\u201D.');
+    var pass = /animal/i.test(dec) && nums.length === 3 && nums.every(function (n, i) { return Math.abs(n - REF[i]) <= 0.03; });
+    r.className = pass ? 'result ok' : 'result no';
+    r.innerHTML = msgs.join('<br>');
+  };
+
+  /* ════════ DEMO: discernment grader (live: POST /skillfy/discernment-check) ════════ */
+  window.gradeDisc = async function () {
+    var a = document.getElementById('disc-answer').value;
+    var r = document.getElementById('disc-result');
+    if (mode === 'live') {
+      r.className = 'result ok'; r.innerHTML = 'grading against the pass condition\u2026';
+      try { renderGrade(r, await api('POST', '/skillfy/discernment-check', { answer: a })); }
+      catch (e) { r.className = 'result no'; r.innerHTML = '<b>Couldn\u2019t grade it.</b> ' + esc(friendly(e)); }
+      return;
+    }
+    var low = a.toLowerCase();
+    var choice = /window|conv|local attention/.test(low);
+    var why = /local|100|nearby|length|500|quadratic|n\^?2|cost|memory/.test(low);
+    if (choice && why) {
+      r.className = 'result ok';
+      r.innerHTML = '<b>Pass.</b> You picked a locality-respecting mechanism AND justified it with the sequence\u2019s length and interaction range. That\u2019s the judgment \u2014 knowing when full attention is the wrong tool.';
+    } else if (choice) {
+      r.className = 'result no';
+      r.innerHTML = '<b>Half right.</b> Good choice \u2014 now say <i>why</i>: what about 500k tokens and ~100-base locality makes full attention wasteful?';
+    } else {
+      r.className = 'result no';
+      r.innerHTML = '<b>Not yet.</b> Full attention compares every pair \u2014 at 500,000 tokens that\u2019s 2.5\u00d710\u00b9\u00b9 comparisons for interactions that live within ~100 bases. What respects that locality?';
+    }
+  };
+
+  /* init */
+  renderStart();
+  detectApi();
+})();
+
+</script>
+</body>
+</html>
